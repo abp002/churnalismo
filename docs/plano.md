@@ -166,6 +166,9 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 | D6 | Para el público general: web pública con ranking y casos | Lo que él quiere; es lo vistoso y lo que se comparte | Buscador para periodistas como producto principal (queda como capa posterior); estudio de portfolio como fin | 2026-10-26 |
 | D7 | Medios por grupo editorial, empezando por unos 40 de audiencia alta | Un descubridor por CMS de grupo cubre decenas de diarios | Ir medio a medio por la lista de 2.873 | 2026-10-26 |
 | D8 | La sindicación dentro del mismo grupo no cuenta como copia | Es reparto interno, no una nota de prensa | Contarla en el ranking | 2026-10-26 |
+| D9 | Pipeline en Python 3.12 con `uv`: `httpx` asíncrono + `feedparser` + `trafilatura` para recoger; `datasketch` (MinHash LSH) y `rapidfuzz` para comparar | Las librerías de texto que hacen falta solo existen bien en Python; trafilatura ya probada con 18 de 24 diarios | Node/TS (sin extractor a la altura); Scrapy (sobra para leer RSS y sitemaps) | 2026-10-26 |
+| D10 | PostgreSQL para artículos, notas y coincidencias; el HTML crudo comprimido en disco (zstd) para poder reextraer | Lo maneja a nivel funcional (Arkon); aguanta escritura continua y luego una API; reextraer sin volver a pedir | SQLite (un solo escritor con rastreo concurrente); DuckDB como base principal (queda para el análisis sobre exportaciones Parquet) | 2026-10-26 |
+| D11 | Web pública estática generada a diario (Astro) a partir de la base | Gratis de servir, sin backend expuesto que mantener ni atacar; el ranking cambia una vez al día | Web con backend en vivo en la v1 (el buscador «pega una nota» llega después) | 2026-10-26 |
 | D5 | La medición de textos con IA, después de la v1 | Primero lo demostrable; la IA solo se mide como tendencia agregada | Meterla en la v1 | 2026-10-26 |
 
 ### Despliegue y operación
