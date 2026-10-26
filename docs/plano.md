@@ -7,7 +7,7 @@ recorrido: pendiente  # pendiente | probado AAAA-MM-DD
 panel: pendiente      # pendiente | pasado AAAA-MM-DD
 apartados:            # vacío | borrador | cerrado | no aplica, en el orden de los ### del texto
   vision: borrador
-  problema: borrador
+  problema: cerrado
   estado-del-arte: cerrado
   lo-que-no-es: borrador
   apetito: vacío
@@ -54,7 +54,10 @@ todos los medios y no solo dos, y que funciona de forma continua y no como estud
 
 Hoy no se sabe qué parte de lo que publica la prensa española es una nota de prensa con otra
 firma. El único dato cuantitativo es de 2014, con dos diarios y solo breves de economía.
-Pendiente: para quién es (ver Preguntas).
+**Para el público general** (decidido el 2026-10-26): una web pública con el ranking de qué
+medio copia más, de quién vienen las notas y cada caso con la prueba lado a lado. Al ser
+pública y señalar a medios, los falsos positivos son el mayor riesgo: nada se publica sin
+umbral calibrado a mano.
 
 ### Qué existe ya
 
@@ -124,6 +127,28 @@ Pendiente: para quién es (ver Preguntas).
 - **GDELT**: gratis, desde 2015, pero solo artículos con «eventos». Sirve para descubrir dominios.
 - **Volumen estimado**: ~2.900 medios × ~30 artículos/día ≈ 90.000 al día, ~1 petición/s.
 
+#### Medios de la v1
+
+Unos 40, elegidos por audiencia y porque dan texto completo gratis. El criterio para crecer es
+por **grupo editorial**: los diarios de un mismo grupo comparten CMS, así que un descubridor
+sirve para decenas.
+
+- **Nacionales**: El País, El Mundo, ABC, La Vanguardia, El Confidencial, eldiario.es,
+  20minutos, La Razón, El Español, OKDiario, Público, infoLibre, The Objective, Vozpópuli,
+  El Periódico, Libertad Digital, El Independiente, El Debate, HuffPost.
+- **Economía**: Expansión, Cinco Días, El Economista.
+- **Radio y televisión**: RTVE, Cadena SER, COPE, Antena 3 Noticias, laSexta.
+- **Regionales**: Vocento (El Correo, Diario Vasco, Las Provincias, Ideal, Sur, El Norte de
+  Castilla), Prensa Ibérica (Levante-EMV, Faro de Vigo, La Nueva España, La Opinión de A Coruña),
+  Joly (Diario de Sevilla), Henneo (Heraldo), La Voz de Galicia, Diario de Navarra.
+- **Agencias, como intermediario y no como medio que copia**: Europa Press (web gratis). EFE da 403.
+- **Fuera de la v1**: los medios en catalán, euskera o gallego. Una nota en castellano traducida
+  no comparte shingles; se mira después con similitud entre idiomas.
+
+**Ojo con la sindicación dentro del grupo**: Vocento o Prensa Ibérica publican la misma pieza
+en varios de sus diarios. Eso no es churnalismo: los duplicados del mismo grupo se agrupan
+aparte y no cuentan en el ranking.
+
 #### Licencias
 
 El art. 67 TRLPI permite la minería de textos sobre contenido accesible de forma legítima
@@ -138,6 +163,9 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 | D2 | Solo fuentes gratis: rastreo propio de RSS, sitemaps y portadas | Gratis antes que de pago, y no depender de nadie | CC-NEWS (no cubre España), MyNews, teletipos de agencia, corpus de ELRA | 2026-10-26 |
 | D3 | La copia literal se mide con shingles de palabras y contención sobre la nota; MinHash + LSH para no comparar todo con todo | Objetiva y enseñable; la contención no penaliza que la noticia añada texto | Jaccard simétrico como métrica principal; embeddings para la copia literal | 2026-10-26 |
 | D4 | La reescritura se marca como «probable» con citas compartidas, secuencia de cifras y nombres y similitud semántica | Una paráfrasis cambia las palabras, no los hechos | Presentarla como prueba al nivel de la literal | 2026-10-26 |
+| D6 | Para el público general: web pública con ranking y casos | Lo que él quiere; es lo vistoso y lo que se comparte | Buscador para periodistas como producto principal (queda como capa posterior); estudio de portfolio como fin | 2026-10-26 |
+| D7 | Medios por grupo editorial, empezando por unos 40 de audiencia alta | Un descubridor por CMS de grupo cubre decenas de diarios | Ir medio a medio por la lista de 2.873 | 2026-10-26 |
+| D8 | La sindicación dentro del mismo grupo no cuenta como copia | Es reparto interno, no una nota de prensa | Contarla en el ranking | 2026-10-26 |
 | D5 | La medición de textos con IA, después de la v1 | Primero lo demostrable; la IA solo se mide como tendencia agregada | Meterla en la v1 | 2026-10-26 |
 
 ### Despliegue y operación
@@ -162,7 +190,7 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 
 ### Preguntas abiertas
 
-- [ ] **Bloquea**: ¿para quién es: para ti como proyecto de portfolio, para periodistas y verificadores, o para el público general?
+- [x] ¿Para quién es? → para el público general (2026-10-26).
 - [ ] **Bloquea**: ¿cuánto tiempo y qué máquinas le das (NAS, PC, VPS)?
 - [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
 
