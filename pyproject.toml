@@ -1,0 +1,27 @@
+[project]
+name = "churnalismo"
+version = "0.1.0"
+description = "Detecta noticias de la prensa española que copian notas de prensa"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "trafilatura>=2.0",
+    "lxml>=5.0",
+    "psycopg[binary]>=3.2",
+    "pyyaml>=6.0",
+    "zstandard>=0.23",
+]
+
+[project.scripts]
+churnalismo = "churnalismo.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

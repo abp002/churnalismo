@@ -1,0 +1,48 @@
+# Medios de la v1 (docs/plano.md, «Medios de la v1»).
+# Sin rss ni listados, el recolector busca solo los feeds y sitemaps de la portada
+# y además lee la portada con la heurística de descubrir.parece_articulo.
+# `grupo` es el grupo editorial: la sindicación dentro del grupo no cuenta como copia (D8).
+medios:
+  - {id: elpais, nombre: El País, grupo: Prisa, portada: https://elpais.com/}
+  - {id: cincodias, nombre: Cinco Días, grupo: Prisa, portada: https://cincodias.elpais.com/, dominio: cincodias.elpais.com}
+  - {id: cadenaser, nombre: Cadena SER, grupo: Prisa, portada: https://cadenaser.com/}
+  - {id: elmundo, nombre: El Mundo, grupo: Unidad Editorial, portada: https://www.elmundo.es/}
+  - {id: expansion, nombre: Expansión, grupo: Unidad Editorial, portada: https://www.expansion.com/}
+  - {id: abc, nombre: ABC, grupo: Vocento, portada: https://www.abc.es/}
+  - {id: elcorreo, nombre: El Correo, grupo: Vocento, portada: https://www.elcorreo.com/}
+  - {id: diariovasco, nombre: Diario Vasco, grupo: Vocento, portada: https://www.diariovasco.com/}
+  - {id: lasprovincias, nombre: Las Provincias, grupo: Vocento, portada: https://www.lasprovincias.es/}
+  - {id: ideal, nombre: Ideal, grupo: Vocento, portada: https://www.ideal.es/}
+  - {id: diariosur, nombre: Sur, grupo: Vocento, portada: https://www.diariosur.es/}
+  - {id: nortecastilla, nombre: El Norte de Castilla, grupo: Vocento, portada: https://www.elnortedecastilla.es/}
+  - {id: lavanguardia, nombre: La Vanguardia, grupo: Godó, portada: https://www.lavanguardia.com/}
+  - {id: 20minutos, nombre: 20minutos, grupo: Henneo, portada: https://www.20minutos.es/}
+  - {id: heraldo, nombre: Heraldo de Aragón, grupo: Henneo, portada: https://www.heraldo.es/}
+  - {id: larazon, nombre: La Razón, grupo: Planeta, portada: https://www.larazon.es/}
+  - {id: antena3, nombre: Antena 3 Noticias, grupo: Planeta, portada: https://www.antena3.com/noticias/, dominio: antena3.com}
+  - {id: lasexta, nombre: laSexta, grupo: Planeta, portada: https://www.lasexta.com/noticias/, dominio: lasexta.com}
+  - {id: elperiodico, nombre: El Periódico, grupo: Prensa Ibérica, portada: https://www.elperiodico.com/es/}
+  - {id: levante, nombre: Levante-EMV, grupo: Prensa Ibérica, portada: https://www.levante-emv.com/}
+  - {id: farodevigo, nombre: Faro de Vigo, grupo: Prensa Ibérica, portada: https://www.farodevigo.es/}
+  - {id: lne, nombre: La Nueva España, grupo: Prensa Ibérica, portada: https://www.lne.es/}
+  - {id: opinioncoruna, nombre: La Opinión de A Coruña, grupo: Prensa Ibérica, portada: https://www.laopinioncoruna.es/}
+  - {id: diariodesevilla, nombre: Diario de Sevilla, grupo: Joly, portada: https://www.diariodesevilla.es/}
+  - {id: lavozdegalicia, nombre: La Voz de Galicia, grupo: Corporación Voz de Galicia, portada: https://www.lavozdegalicia.es/}
+  - {id: diariodenavarra, nombre: Diario de Navarra, grupo: Grupo La Información, portada: https://www.diariodenavarra.es/}
+  - {id: elconfidencial, nombre: El Confidencial, grupo: Titania, portada: https://www.elconfidencial.com/}
+  - {id: eldiario, nombre: eldiario.es, grupo: Diario de Prensa Digital, portada: https://www.eldiario.es/}
+  - {id: elespanol, nombre: El Español, grupo: El León de El Español, portada: https://www.elespanol.com/}
+  - {id: okdiario, nombre: OKDiario, grupo: Dos Mil Palabras, portada: https://okdiario.com/}
+  - {id: publico, nombre: Público, grupo: Display Connectors, portada: https://www.publico.es/}
+  - {id: infolibre, nombre: infoLibre, grupo: infoLibre, portada: https://www.infolibre.es/}
+  - {id: theobjective, nombre: The Objective, grupo: The Objective, portada: https://theobjective.com/}
+  - {id: vozpopuli, nombre: Vozpópuli, grupo: Vozpópuli, portada: https://www.vozpopuli.com/}
+  - {id: libertaddigital, nombre: Libertad Digital, grupo: Libertad Digital, portada: https://www.libertaddigital.com/}
+  - {id: elindependiente, nombre: El Independiente, grupo: El Independiente, portada: https://www.elindependiente.com/}
+  - {id: eldebate, nombre: El Debate, grupo: ACdP, portada: https://www.eldebate.com/}
+  - {id: huffpost, nombre: HuffPost, grupo: Prisa, portada: https://www.huffingtonpost.es/}
+  - {id: eleconomista, nombre: El Economista, grupo: Editorial Ecoprensa, portada: https://www.eleconomista.es/}
+  - {id: rtve, nombre: RTVE, grupo: RTVE, portada: https://www.rtve.es/noticias/, dominio: rtve.es}
+  - {id: cope, nombre: COPE, grupo: COPE, portada: https://www.cope.es/}
+  # Agencia: entra como medio para atribuir teletipos, no para el ranking.
+  - {id: europapress, nombre: Europa Press, grupo: Europa Press, portada: https://www.europapress.es/, excluir: /comunicados/}

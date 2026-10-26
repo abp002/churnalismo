@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: churnalismo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: churn
+      POSTGRES_DB: churn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
+    volumes:
+      - /volume1/docker/appdata/churnalismo/pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U churn"]
+      interval: 10s
+      retries: 10
+
+  recolector:
+    image: churnalismo:latest
+    container_name: churnalismo
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://churn:${POSTGRES_PASSWORD}@db:5432/churn
+    volumes:
+      - /volume1/docker/appdata/churnalismo/datos:/datos

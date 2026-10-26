@@ -1,0 +1,160 @@
+"""Una pasada de recogida: descubrir URLs nuevas de cada fuente, bajarlas, extraer y guardar."""
+
+import hashlib
+import json
+import logging
+import os
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+import trafilatura
+import zstandard
+from lxml import etree
+
+from . import almacen, descubrir
+from .config import Fuente
+
+log = logging.getLogger("churnalismo")
+
+# Nos identificamos: quien no quiera que lo leamos puede bloquearnos por robots.txt (D12).
+UA = "churnalismo/0.1 (estudio sobre notas de prensa en la prensa espanola; contacto@alejandroborrego.dev)"
+PAUSA = 1.0  # segundos entre peticiones al mismo medio
+MAX_NUEVAS = 300  # por fuente y pasada; la primera pasada de un medio puede traer miles
+MIN_PALABRAS = 80
+
+_cliente = httpx.Client(headers={"User-Agent": UA}, timeout=20, follow_redirects=True)
+_robots: dict[str, RobotFileParser | None] = {}
+_zstd = zstandard.ZstdCompressor(level=10)
+
+
+def _get(url: str) -> httpx.Response:
+    r = _cliente.get(url)
+    time.sleep(PAUSA)
+    return r
+
+
+def _robots_de(url: str) -> RobotFileParser | None:
+    p = urlsplit(url)
+    host = f"{p.scheme}://{p.netloc}"
+    if host not in _robots:
+        rp = RobotFileParser()
+        try:
+            r = _cliente.get(host + "/robots.txt")
+            rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+            _robots[host] = rp
+        except httpx.HTTPError:
+            _robots[host] = None
+    return _robots[host]
+
+
+def permitido(url: str) -> bool:
+    rp = _robots_de(url)
+    return rp is None or rp.can_fetch(UA, url)
+
+
+def _sitemaps_de_noticias(portada: str) -> list[str]:
+    rp = _robots_de(portada)
+    mapas = (rp.site_maps() or []) if rp else []
+    return [m for m in mapas if re.search(r"news|noticias|google", m, re.I)][:3]
+
+
+def _locs(xml: bytes) -> list[str]:
+    try:
+        raiz = etree.fromstring(xml)
+    except etree.XMLSyntaxError:
+        return []
+    return [e.text.strip() for e in raiz.iter("{*}loc") if e.text]
+
+
+def descubrir_fuente(f: Fuente) -> list[str]:
+    urls: list[str] = []
+    for feed in f.rss:
+        urls += descubrir.de_feed(_get(feed).text)
+    for listado in f.listados:
+        urls += descubrir.de_listado(_get(listado).text, listado, f.dominio, f.patron)
+    if f.clase == "medio" and f.portada:
+        r = _get(f.portada)
+        urls += descubrir.de_listado(r.text, str(r.url), f.dominio, f.patron)
+        if not f.rss:
+            for feed in descubrir.feeds_de_portada(r.text, str(r.url))[:5]:
+                urls += descubrir.de_feed(_get(feed).text)
+        for mapa in _sitemaps_de_noticias(f.portada):
+            locs = _locs(_get(mapa).content)
+            # Un índice de sitemaps lista otros sitemaps: se baja solo el primero (el más reciente).
+            if locs and locs[0].endswith(".xml"):
+                locs = _locs(_get(locs[0]).content)
+            urls += [descubrir.normalizar(u) for u in locs]
+    urls = [u for u in dict.fromkeys(urls) if descubrir.del_dominio(u, f.dominio)]
+    if f.excluir:
+        urls = [u for u in urls if not re.search(f.excluir, u)]
+    return urls
+
+
+def _guardar_html(dir_datos: Path, url: str, contenido: bytes) -> str:
+    sha = hashlib.sha1(url.encode()).hexdigest()
+    rel = Path(datetime.now(timezone.utc).strftime("%Y/%m/%d")) / f"{sha}.html.zst"
+    destino = dir_datos / "html" / rel
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(_zstd.compress(contenido))
+    return str(rel)
+
+
+def bajar(f: Fuente, url: str, dir_datos: Path) -> dict:
+    p = {"url": url, "fuente": f.id, "clase": f.clase, "grupo": f.grupo, "titulo": None, "autor": None,
+         "fecha_pub": None, "http": None, "palabras": None, "texto": None, "html": None, "error": None}
+    if not permitido(url):
+        p["error"] = "robots.txt"
+        return p
+    try:
+        r = _get(url)
+    except httpx.HTTPError as e:
+        p["error"] = f"red: {type(e).__name__}"
+        return p
+    p["http"] = r.status_code
+    if r.status_code != 200:
+        p["error"] = f"http {r.status_code}"
+        return p
+    p["html"] = _guardar_html(dir_datos, url, r.content)
+    meta = trafilatura.extract(r.text, output_format="json", with_metadata=True, url=url)
+    datos = json.loads(meta) if meta else {}
+    texto = datos.get("text") or ""
+    p.update(titulo=datos.get("title"), autor=datos.get("author"), fecha_pub=datos.get("date"),
+             palabras=len(texto.split()))
+    if p["palabras"] < MIN_PALABRAS:
+        p["error"] = "texto corto"
+    else:
+        p["texto"] = texto
+    return p
+
+
+def pasada_fuente(f: Fuente, dir_datos: Path) -> None:
+    inicio = datetime.now(timezone.utc)
+    con = almacen.conectar()
+    descubiertas, nuevas, guardadas, error = 0, [], 0, None
+    try:
+        urls = descubrir_fuente(f)
+        descubiertas = len(urls)
+        nuevas = almacen.pendientes(con, urls)[:MAX_NUEVAS]
+        for url in nuevas:
+            p = bajar(f, url, dir_datos)
+            almacen.guardar(con, p)
+            guardadas += p["texto"] is not None
+    except Exception as e:  # una fuente rota no para a las demás
+        error = f"{type(e).__name__}: {e}"[:500]
+        log.warning("%s: %s", f.id, error)
+    almacen.registrar_pasada(con, f.id, inicio, descubiertas, len(nuevas), guardadas, error)
+    log.info("%s: %d descubiertas, %d nuevas, %d guardadas", f.id, descubiertas, len(nuevas), guardadas)
+    con.close()
+
+
+def pasada(fuentes: list[Fuente], hilos: int = 12) -> None:
+    dir_datos = Path(os.environ.get("CHURN_DATOS", "data"))
+    # Cada fuente va en su hilo y pide en serie: nunca hay dos peticiones a la vez a la misma fuente.
+    with ThreadPoolExecutor(hilos) as ex:
+        list(ex.map(lambda f: pasada_fuente(f, dir_datos), fuentes))
