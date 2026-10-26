@@ -1,0 +1,169 @@
+---
+plano: churnalismo
+tipo: datos           # app | herramienta | juego | datos | otro
+estado: diseñando     # diseñando | listo | en obra | descartado
+actualizado: 2026-10-26
+recorrido: pendiente  # pendiente | probado AAAA-MM-DD
+panel: pendiente      # pendiente | pasado AAAA-MM-DD
+apartados:            # vacío | borrador | cerrado | no aplica, en el orden de los ### del texto
+  vision: borrador
+  problema: borrador
+  estado-del-arte: cerrado
+  lo-que-no-es: borrador
+  apetito: vacío
+  funcionalidades: vacío
+  uso: vacío
+  pantallas: vacío
+  exito: vacío
+  principios: vacío
+  arquitectura: vacío
+  datos: borrador
+  decisiones: borrador
+  despliegue: vacío
+  seguridad: vacío
+  qa: vacío
+  hitos: vacío
+  riesgos: vacío
+  preguntas: borrador
+  escaparate: vacío
+---
+
+<!-- Plano hecho con /plano (~/.claude/skills/plano). La Bitácora lee este fichero:
+     - El estado de cada apartado va arriba, en `apartados`, en el mismo orden que los ###.
+     - Cada apartado es un ### y nada más lo es: los subtítulos de dentro van con ####.
+     - Las preguntas son casillas. Las que impiden empezar llevan **Bloquea**.
+     - Las decisiones, los hitos y los riesgos van en sus tablas, sin cambiar las columnas.
+     - Un cambio hecho después de `en obra` lleva la fecha y el issue que lo causó. -->
+
+# churnalismo
+
+> Detecta qué noticias de la prensa española son una nota de prensa copiada (o reescrita), de quién viene y qué medio lo hace más, con la prueba lado a lado.
+
+## 1. Por qué
+
+### Visión
+
+Un observatorio que recoge a diario las noticias de todos los medios españoles que se puedan
+leer gratis y las notas de prensa de Gobierno, administraciones, partidos y empresas, y señala
+qué noticias son una nota copiada: literal (demostrable párrafo a párrafo) o reescrita
+(probable, con las pruebas). Agrupa también textos casi idénticos entre medios aunque no se
+tenga la nota, para destapar el origen común. Lo distingue de lo que existe que cubre España,
+todos los medios y no solo dos, y que funciona de forma continua y no como estudio puntual.
+
+### Problema y para quién
+
+Hoy no se sabe qué parte de lo que publica la prensa española es una nota de prensa con otra
+firma. El único dato cuantitativo es de 2014, con dos diarios y solo breves de economía.
+Pendiente: para quién es (ver Preguntas).
+
+### Qué existe ya
+
+- **Churnalism.com (Reino Unido, Media Standards Trust, 2011)**: pegabas una nota y la
+  comparaba con la prensa nacional británica; marcaba más de un 20 % de coincidencia. Cerró por
+  falta de financiación. Su motor era SuperFastMatch y los rastreadores de notas, uno por
+  fuente ([pr_scrapers](https://github.com/mediastandardstrust/pr_scrapers),
+  [publicity_machine](https://github.com/mediastandardstrust/publicity_machine)). **Qué falló:**
+  mantenimiento y dinero, no la técnica. **Qué se copia:** la vista lado a lado y el umbral de
+  coincidencia sobre la nota.
+- **Churnalism US (Sunlight Foundation, 2013)**: extensión de navegador sobre la misma idea
+  ([repo](https://github.com/sunlightlabs/churnalism_us)). Muerto.
+- **Estudio de Martínez, Micó y Pozo** ([Anàlisi 59, 2018](https://analisi.cat/article/download/n59-martinez-mico-pozo/3143-pdf-es);
+  [tesis «Copia y pega»](https://www.tdx.cat/bitstream/handle/10803/399219/Tesi_Jesus_Martinez_Fernandez.pdf)):
+  breves de economía de El Mundo y La Vanguardia, primer semestre de 2014, con DetectPlagiarism;
+  similitud media 0,41 frente a un umbral de copia de 0,35. Es de URL/UAB/UPC, **no de la URV**
+  como se creía. Puntual y con dos medios.
+- **Estudio comparativo de dos diarios** ([Estudios sobre el Mensaje Periodístico](https://revistas.ucm.es/index.php/ESMP/article/view/67301)):
+  otro análisis académico puntual.
+- **churnalism-report (Corea, 2026)** ([repo](https://github.com/sdkparkforbi/churnalism-report)):
+  prueba estadística de sincronización entre medios en dos casos concretos. Mismo espíritu, otro país.
+- En GitHub no hay nada para España (búsqueda del 2026-10-26).
+
+### Lo que no es
+
+- No mira medios de fuera de España.
+- No usa fuentes de pago (teletipos de EFE o Europa Press, MyNews, corpus de ELRA).
+- No juzga si copiar una nota está mal: mide y enseña la prueba.
+- La detección de textos redactados con IA queda para después de la v1.
+
+### Apetito
+
+## 2. Qué tendrá
+
+### Funcionalidades
+
+| Funcionalidad | v1 | Después | Nunca |
+|---|---|---|---|
+| | | | |
+
+### Un uso entero, paso a paso
+
+### Pantallas
+
+### Cómo se sabe que funciona
+
+## 3. Cómo se construye
+
+### Principios
+
+### Arquitectura
+
+### Datos
+
+#### Lo probado el 2026-10-26
+
+- **Universo**: 2.873 webs de noticias activas en España en 2021 ([estudio en *Anàlisi*](https://portalcientifico.unav.edu/documentos/649dc435a3a4af6c6b62644d?lang=gl)). No hay censo más reciente.
+- **CC-NEWS no sirve**: en un WARC de septiembre de 2026 los medios españoles son ~0,5 % de
+  los registros, sin El País ni El Mundo. Unos 10 de 24 diarios bloquean a CCBot.
+- **Rastreo propio**: de 24 diarios, 18 dieron texto completo con RSS o sitemap + `trafilatura`.
+  El Confidencial, Público, El Periódico y La Opinión de A Coruña abren pero piden un
+  descubridor de enlaces mejor. La Voz de Galicia sale corto. EFE da 403.
+- **Muros de pago**: casi todos en cliente. El Mundo, ABC, Expansión y El Diario Vasco sirven
+  el texto entero en el HTML aunque lo marquen como de pago.
+- **Notas de prensa accesibles**: La Moncloa (sala de prensa y RSS), Europa Press Comunicados,
+  Comunicae (RSS) y PR Newswire en español. Business Wire da 403.
+- **GDELT**: gratis, desde 2015, pero solo artículos con «eventos». Sirve para descubrir dominios.
+- **Volumen estimado**: ~2.900 medios × ~30 artículos/día ≈ 90.000 al día, ~1 petición/s.
+
+#### Licencias
+
+El art. 67 TRLPI permite la minería de textos sobre contenido accesible de forma legítima
+salvo reserva expresa del titular. Leer el texto de pago escondido en el HTML es zona gris.
+Como particular no aplica la excepción de investigación (art. 67.1).
+
+### Decisiones
+
+| # | Decisión | Por qué | Descartado | Fecha |
+|---|---|---|---|---|
+| D1 | Solo medios españoles | Es lo que le interesa y lo que no existe | Prensa en español de Latinoamérica | 2026-10-26 |
+| D2 | Solo fuentes gratis: rastreo propio de RSS, sitemaps y portadas | Gratis antes que de pago, y no depender de nadie | CC-NEWS (no cubre España), MyNews, teletipos de agencia, corpus de ELRA | 2026-10-26 |
+| D3 | La copia literal se mide con shingles de palabras y contención sobre la nota; MinHash + LSH para no comparar todo con todo | Objetiva y enseñable; la contención no penaliza que la noticia añada texto | Jaccard simétrico como métrica principal; embeddings para la copia literal | 2026-10-26 |
+| D4 | La reescritura se marca como «probable» con citas compartidas, secuencia de cifras y nombres y similitud semántica | Una paráfrasis cambia las palabras, no los hechos | Presentarla como prueba al nivel de la literal | 2026-10-26 |
+| D5 | La medición de textos con IA, después de la v1 | Primero lo demostrable; la IA solo se mide como tendencia agregada | Meterla en la v1 | 2026-10-26 |
+
+### Despliegue y operación
+
+### Seguridad y datos personales
+
+### QA
+
+## 4. Qué harás
+
+### Hitos
+
+| Hito | Qué trae | Hecho cuando |
+|---|---|---|
+| H1 | Un esqueleto que cruza todas las piezas | |
+
+### Riesgos
+
+| Riesgo | Gravedad | Si pasa | Qué se hace | Estado |
+|---|---|---|---|---|
+| | alta, media o baja | | prueba, decisión o aceptarlo | abierto, probado, decidido o aceptado |
+
+### Preguntas abiertas
+
+- [ ] **Bloquea**: ¿para quién es: para ti como proyecto de portfolio, para periodistas y verificadores, o para el público general?
+- [ ] **Bloquea**: ¿cuánto tiempo y qué máquinas le das (NAS, PC, VPS)?
+- [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
+
+### Escaparate
