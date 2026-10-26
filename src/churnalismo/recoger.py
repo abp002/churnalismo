@@ -27,8 +27,10 @@ log = logging.getLogger("churnalismo")
 ROBOT = "churnalismo"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/130 Safari/537.36 churnalismo/0.1 (+mailto:contacto@alejandroborrego.dev)")
-PAUSA = 1.0  # segundos entre peticiones al mismo medio
-MAX_NUEVAS = 300  # por fuente y pasada; la primera pasada de un medio puede traer miles
+PAUSA = 2.0  # segundos entre peticiones al mismo medio
+MAX_NUEVAS = 100  # por fuente y pasada; la primera pasada de un medio puede traer miles
+BLOQUEO = (403, 429)
+MAX_BLOQUEOS = 3  # seguidos: la fuente se deja hasta la pasada siguiente
 MIN_PALABRAS = 80
 
 _cliente = httpx.Client(headers={"User-Agent": UA, "From": "contacto@alejandroborrego.dev"}, timeout=20, follow_redirects=True)
@@ -83,6 +85,8 @@ def descubrir_fuente(f: Fuente) -> list[str]:
         urls += descubrir.de_listado(_get(listado).text, listado, f.dominio, f.patron)
     if f.clase == "medio" and f.portada:
         r = _get(f.portada)
+        if r.status_code in BLOQUEO:
+            raise RuntimeError(f"portada http {r.status_code}")
         urls += descubrir.de_listado(r.text, str(r.url), f.dominio, f.patron)
         if not f.rss:
             for feed in descubrir.feeds_de_portada(r.text, str(r.url))[:5]:
@@ -144,10 +148,16 @@ def pasada_fuente(f: Fuente, dir_datos: Path) -> None:
         urls = descubrir_fuente(f)
         descubiertas = len(urls)
         nuevas = almacen.pendientes(con, urls)[:MAX_NUEVAS]
+        bloqueos = 0
         for url in nuevas:
             p = bajar(f, url, dir_datos)
             almacen.guardar(con, p)
             guardadas += p["texto"] is not None
+            # Un medio que empieza a rechazarnos no se fuerza: se vuelve en la pasada siguiente.
+            bloqueos = bloqueos + 1 if p["http"] in BLOQUEO else 0
+            if bloqueos >= MAX_BLOQUEOS:
+                error = f"bloqueo http {p['http']}: se deja para la pasada siguiente"
+                break
     except Exception as e:  # una fuente rota no para a las demás
         error = f"{type(e).__name__}: {e}"[:500]
         log.warning("%s: %s", f.id, error)
