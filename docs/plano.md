@@ -104,6 +104,18 @@ umbral calibrado a mano.
 
 ### Cómo se sabe que funciona
 
+#### Prerregistro de la muestra (escrito el 2026-10-26, antes de ver resultados)
+
+- **Muestra**: las piezas que den los RSS o sitemaps de unos 25 diarios de la v1 en las últimas
+  48 h, más las notas de La Moncloa de octubre y los comunicados de Europa Press de esos días.
+- **Hipótesis**: hay material de sobra para el ranking: al menos el 10 % de las piezas comparte
+  la mitad o más de su texto con una pieza de otro medio de distinto grupo o con una nota.
+- **Métrica**: contención de 5-shingles de palabras normalizadas, sobre el texto más corto de la
+  pareja (o sobre la nota), con un mínimo de 80 palabras compartidas.
+- **Listón y decisión**: si sale el 10 % o más, el diseño sigue como está. Entre el 3 y el 10 %,
+  sigue, pero las fuentes de notas pasan a ser la prioridad del H1. Por debajo del 3 %, se
+  replantea: el ranking no tendría material.
+
 ## 3. Cómo se construye
 
 ### Principios
