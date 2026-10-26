@@ -9,7 +9,7 @@ from lxml import html as lhtml
 _RASTREO = re.compile(r"^(utm_|fbclid$|gclid$|ref$|int$|cid$|ns_)", re.I)
 # Secciones que nunca son una pieza que pueda copiar una nota.
 _NO_PIEZA = re.compile(
-    r"(/tags?/|/temas?/|/autor|/author|/firmas?/|/videos?/|/fotos?/|/galerias?/|/directo|/live/"
+    r"(/tags?/|-directo|/temas?/|/autor|/author|/firmas?/|/videos?/|/fotos?/|/galerias?/|/directo|/live/"
     r"|/opinion/|/horoscopo|/sorteos?/|/loterias?/|/esquelas|/suscri|/newsletter|/rss|sitemap"
     r"|\.(xml|pdf|jpe?g|png|gif|mp[34])$)",
     re.I,

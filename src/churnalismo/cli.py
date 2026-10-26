@@ -20,6 +20,7 @@ def main() -> None:
     a = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     fuentes = cargar()
 
     if a.orden == "init":

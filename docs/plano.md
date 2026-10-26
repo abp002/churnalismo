@@ -208,6 +208,7 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 | D9 | Pipeline en Python 3.12 con `uv`: `httpx` asíncrono + `feedparser` + `trafilatura` para recoger; `datasketch` (MinHash LSH) y `rapidfuzz` para comparar | Las librerías de texto que hacen falta solo existen bien en Python; trafilatura ya probada con 18 de 24 diarios | Node/TS (sin extractor a la altura); Scrapy (sobra para leer RSS y sitemaps) | 2026-10-26 |
 | D10 | PostgreSQL para artículos, notas y coincidencias; el HTML crudo comprimido en disco (zstd) para poder reextraer | Lo maneja a nivel funcional (Arkon); aguanta escritura continua y luego una API; reextraer sin volver a pedir | SQLite (un solo escritor con rastreo concurrente); DuckDB como base principal (queda para el análisis sobre exportaciones Parquet) | 2026-10-26 |
 | D11 | Web pública estática generada a diario (Astro) a partir de la base | Gratis de servir, sin backend expuesto que mantener ni atacar; el ranking cambia una vez al día | Web con backend en vivo en la v1 (el buscador «pega una nota» llega después) | 2026-10-26 |
+| D12 | El recolector se identifica con su propio user-agent y un correo de contacto, y respeta robots.txt | Si un medio no quiere que lo leamos, puede decirlo; es lo coherente con la reserva del art. 67.3 TRLPI | Hacerse pasar por un navegador | 2026-10-26 |
 | D5 | La medición de textos con IA, después de la v1 | Primero lo demostrable; la IA solo se mide como tendencia agregada | Meterla en la v1 | 2026-10-26 |
 
 ### Despliegue y operación
@@ -235,6 +236,7 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 - [x] ¿Para quién es? → para el público general (2026-10-26).
 - [x] ¿Cuánto tiempo le das? → sin límite si el proyecto merece la pena; máquinas: rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
 - [ ] **Bloquea**: rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos.
+- [ ] Prensa Ibérica (El Periódico, Levante, Faro de Vigo, La Nueva España, La Opinión de A Coruña) responde 406 y El Economista 403 al user-agent identificado; con uno de navegador sí abren. ¿Se quedan fuera o se les pide permiso?
 - [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
 
 ### Escaparate
