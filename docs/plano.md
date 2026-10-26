@@ -10,7 +10,7 @@ apartados:            # vacío | borrador | cerrado | no aplica, en el orden de 
   problema: cerrado
   estado-del-arte: cerrado
   lo-que-no-es: borrador
-  apetito: vacío
+  apetito: cerrado
   funcionalidades: vacío
   uso: borrador
   pantallas: vacío
@@ -90,6 +90,9 @@ umbral calibrado a mano.
 
 ### Apetito
 
+Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis: rastreo en el NAS
+(IP de casa), web en Cloudflare Pages (comprobar que no pide tarjeta), PC solo para embeddings.
+
 ## 2. Qué tendrá
 
 ### Funcionalidades
@@ -117,6 +120,10 @@ umbral calibrado a mano.
     Sevilla.
   - La **sindicación dentro del grupo** es masiva: 116 parejas, casi todas de Vocento (Ideal, Sur,
     Diario Vasco, Las Provincias, El Correo). D8 queda confirmada.
+  - **Contraprueba con la fuente correcta (mismo día)**: la nota de Telefónica sobre la entrada en
+    OGA, sacada de su sala de prensa, está en un **85 %** dentro de la pieza de Expansión (82 % sin
+    citas, ~324 palabras literales) y en un **75 %** en la de La Vanguardia. La copia de notas
+    existe y se mide; la primera muestra no la vio porque no tenía esa fuente.
   - Quitar las citas baja poco la contención en las copias de verdad (0,98 → 0,98) y mucho en las
     falsas (0,50 → 0,06): sirve para separar.
 
@@ -226,8 +233,8 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 ### Preguntas abiertas
 
 - [x] ¿Para quién es? → para el público general (2026-10-26).
-- [ ] **Bloquea**: ¿cuánto tiempo le das? Máquinas → rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
-- [ ] **Bloquea**: la muestra dio 2,7 % (< 3 %) y 0 notas. ¿Se rehace con notas del mismo periodo (una semana, webs de ministerios y empresas) o se cambia el objeto a «texto ajeno sin reescribir» (notas + teletipos)?
+- [x] ¿Cuánto tiempo le das? → sin límite si el proyecto merece la pena; máquinas: rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
+- [ ] **Bloquea**: rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos.
 - [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
 
 ### Escaparate
