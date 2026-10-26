@@ -41,7 +41,7 @@ medios:
   - {id: elindependiente, nombre: El Independiente, grupo: El Independiente, portada: https://www.elindependiente.com/}
   - {id: eldebate, nombre: El Debate, grupo: ACdP, portada: https://www.eldebate.com/}
   - {id: huffpost, nombre: HuffPost, grupo: Prisa, portada: https://www.huffingtonpost.es/}
-  - {id: eleconomista, nombre: El Economista, grupo: Editorial Ecoprensa, portada: https://www.eleconomista.es/}
+  # El Economista: fuera (Akamai rechaza también a un navegador por curl; D12).
   - {id: rtve, nombre: RTVE, grupo: RTVE, portada: https://www.rtve.es/noticias/, dominio: rtve.es}
   - {id: cope, nombre: COPE, grupo: COPE, portada: https://www.cope.es/}
   # Agencia: entra como medio para atribuir teletipos, no para el ranking.

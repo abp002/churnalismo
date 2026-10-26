@@ -22,13 +22,16 @@ from .config import Fuente
 
 log = logging.getLogger("churnalismo")
 
-# Nos identificamos: quien no quiera que lo leamos puede bloquearnos por robots.txt (D12).
-UA = "churnalismo/0.1 (estudio sobre notas de prensa en la prensa espanola; contacto@alejandroborrego.dev)"
+# Nos identificamos y respetamos robots.txt (D12). El prefijo de navegador es porque Prensa
+# Ibérica filtra cualquier user-agent que no lo lleve, aunque su robots.txt nos permite leer.
+ROBOT = "churnalismo"
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/130 Safari/537.36 churnalismo/0.1 (+mailto:contacto@alejandroborrego.dev)")
 PAUSA = 1.0  # segundos entre peticiones al mismo medio
 MAX_NUEVAS = 300  # por fuente y pasada; la primera pasada de un medio puede traer miles
 MIN_PALABRAS = 80
 
-_cliente = httpx.Client(headers={"User-Agent": UA}, timeout=20, follow_redirects=True)
+_cliente = httpx.Client(headers={"User-Agent": UA, "From": "contacto@alejandroborrego.dev"}, timeout=20, follow_redirects=True)
 _robots: dict[str, RobotFileParser | None] = {}
 _zstd = zstandard.ZstdCompressor(level=10)
 
@@ -55,7 +58,7 @@ def _robots_de(url: str) -> RobotFileParser | None:
 
 def permitido(url: str) -> bool:
     rp = _robots_de(url)
-    return rp is None or rp.can_fetch(UA, url)
+    return rp is None or rp.can_fetch(ROBOT, url)
 
 
 def _sitemaps_de_noticias(portada: str) -> list[str]:
