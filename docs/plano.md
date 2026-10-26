@@ -3,7 +3,7 @@ plano: churnalismo
 tipo: datos           # app | herramienta | juego | datos | otro
 estado: diseñando     # diseñando | listo | en obra | descartado
 actualizado: 2026-10-26
-recorrido: pendiente  # pendiente | probado AAAA-MM-DD
+recorrido: probado 2026-10-26 # pendiente | probado AAAA-MM-DD
 panel: pendiente      # pendiente | pasado AAAA-MM-DD
 apartados:            # vacío | borrador | cerrado | no aplica, en el orden de los ### del texto
   vision: borrador
@@ -12,7 +12,7 @@ apartados:            # vacío | borrador | cerrado | no aplica, en el orden de 
   lo-que-no-es: borrador
   apetito: vacío
   funcionalidades: vacío
-  uso: vacío
+  uso: borrador
   pantallas: vacío
   exito: vacío
   principios: vacío
@@ -99,6 +99,26 @@ umbral calibrado a mano.
 | | | | |
 
 ### Un uso entero, paso a paso
+
+#### Muestra del 2026-10-26 (rama `prueba/muestra`, no se fusiona)
+
+- **Qué se hizo**: 1.043 piezas de 26 medios (de 35 intentados: 9 no dieron enlaces con el
+  descubridor genérico) sacadas de RSS y sitemaps, casi todas del mismo día; 57 notas (La Moncloa
+  de octubre y comunicados de Europa Press). Contención de 5-shingles, mínimo 80 palabras.
+- **Resultado**: el 2,7 % de las piezas comparte la mitad o más de su texto con otro medio de
+  distinto grupo; **0 coincidencias con notas**. Por el listón del prerregistro (< 3 %), toca
+  replantear.
+- **Por qué no vale como veredicto sobre las notas**: las notas de La Moncloa eran del 2 al 22 de
+  octubre y las piezas del 26, así que no podían coincidir. Además el índice central de La Moncloa
+  solo lista unas 26 notas al mes: cada ministerio publica en su propia web.
+- **Lo que sí enseña**:
+  - La copia entre grupos distintos es casi toda **teletipo de agencia**: el texto de Microsoft
+    idéntico al 98 % en El Mundo, ABC y El Debate; Europa Press calcada en El Español y Diario de
+    Sevilla.
+  - La **sindicación dentro del grupo** es masiva: 116 parejas, casi todas de Vocento (Ideal, Sur,
+    Diario Vasco, Las Provincias, El Correo). D8 queda confirmada.
+  - Quitar las citas baja poco la contención en las copias de verdad (0,98 → 0,98) y mucho en las
+    falsas (0,50 → 0,06): sirve para separar.
 
 ### Pantallas
 
@@ -206,7 +226,8 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 ### Preguntas abiertas
 
 - [x] ¿Para quién es? → para el público general (2026-10-26).
-- [ ] **Bloquea**: ¿cuánto tiempo y qué máquinas le das (NAS, PC, VPS)?
+- [ ] **Bloquea**: ¿cuánto tiempo le das? Máquinas → rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
+- [ ] **Bloquea**: la muestra dio 2,7 % (< 3 %) y 0 notas. ¿Se rehace con notas del mismo periodo (una semana, webs de ministerios y empresas) o se cambia el objeto a «texto ajeno sin reescribir» (notas + teletipos)?
 - [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
 
 ### Escaparate
