@@ -98,6 +98,9 @@ def descubrir_fuente(f: Fuente) -> list[str]:
                 locs = _locs(_get(locs[0]).content)
             urls += [descubrir.normalizar(u) for u in locs]
     urls = [u for u in dict.fromkeys(urls) if descubrir.del_dominio(u, f.dominio)]
+    if not urls:
+        # Los antibots a veces responden 200 con una página de bloqueo de pocos KB.
+        raise RuntimeError("ninguna URL descubierta (¿página de bloqueo?)")
     if f.excluir:
         urls = [u for u in urls if not re.search(f.excluir, u)]
     return urls
