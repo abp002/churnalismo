@@ -50,7 +50,7 @@ emisores:
   # Su listado trae todo el archivo: solo las notas desde la 6950.
   - {id: sanidad, nombre: Ministerio de Sanidad, tipo: gobierno, listados: [https://www.sanidad.gob.es/gabinete/notasPrensa.do], patron: 'notasPrensa\.do\?id=(69[5-9]\d|[7-9]\d{3})$'}
   - {id: guardiacivil, nombre: Guardia Civil, tipo: gobierno, listados: [https://web.guardiacivil.es/es/destacados/noticias/], patron: '/destacados/noticias/[^/]+/$'}
-  - {id: dgt, nombre: Dirección General de Tráfico, tipo: gobierno, listados: [https://www.dgt.es/comunicacion/notas-de-prensa/], patron: /comunicacion/notas-de-prensa/.+}
+  - {id: dgt, nombre: Dirección General de Tráfico, tipo: gobierno, listados: [https://www.dgt.es/comunicacion/notas-de-prensa/], patron: '/comunicacion/notas-de-prensa/20\d{6}-'}
 
   # Instituciones.
   - {id: ine, nombre: INE, tipo: institución, listados: [https://www.ine.es/dyngs/Prensa/notasPrensa.htm], patron: '/dyngs/Prensa/[A-Z][A-Z0-9]+\.htm$'}
