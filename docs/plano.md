@@ -142,6 +142,12 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
 - **Listón y decisión**: si sale el 10 % o más, el diseño sigue como está. Entre el 3 y el 10 %,
   sigue, pero las fuentes de notas pasan a ser la prioridad del H1. Por debajo del 3 %, se
   replantea: el ranking no tendría material.
+- **Lectura provisional (27 al 30 de octubre, no es la muestra)**: 33.690 piezas, 11,3 % implicadas.
+  Casi todo son copias entre medios de distinto grupo (3.240 piezas), y una parte pasa por Europa
+  Press. Solo 10 piezas coinciden con una nota recogida. Mirando a mano las parejas del borde, son
+  copias de verdad de un origen común que no recogemos: teletipos y comunicados de empresas (Bankinter),
+  del INE, de tribunales o de Cercanías. Para la lectura del 6, el desglose separa notas, agencia y
+  medios; para el producto, las fuentes de notas se quedan cortas.
 
 ## 3. Cómo se construye
 

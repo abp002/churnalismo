@@ -1,6 +1,7 @@
 """PostgreSQL: piezas recogidas (noticias y notas) y registro de pasadas."""
 
 import os
+from datetime import date, timedelta
 
 import psycopg
 
@@ -97,4 +98,23 @@ def estado(con: psycopg.Connection) -> list[tuple]:
                (SELECT error FROM pasadas x WHERE x.fuente = p.fuente ORDER BY inicio DESC LIMIT 1) AS ult_error
         FROM piezas p GROUP BY p.fuente, p.clase ORDER BY p.clase, ult24h DESC
         """
+    ).fetchall()
+
+
+def muestra(con: psycopg.Connection, desde: str, hasta: str, margen_notas: int = 2) -> list[tuple]:
+    """Piezas con texto publicadas entre desde y hasta (incluidos), y las notas desde unos días
+    antes: una noticia puede salir de una nota de la víspera. Sin fecha, vale la de recogida."""
+    return con.execute(
+        """
+        WITH p AS (
+            SELECT id, fuente, grupo, clase, titulo, texto,
+                   coalesce(left(fecha_pub, 10), recogida::date::text) AS dia
+            FROM piezas WHERE texto IS NOT NULL
+        )
+        SELECT id, fuente, grupo, clase, titulo, texto FROM p
+        WHERE dia <= %(hasta)s
+          AND dia >= CASE WHEN clase = 'nota' THEN %(desde_notas)s ELSE %(desde)s END
+        """,
+        {"desde": desde, "hasta": hasta,
+         "desde_notas": (date.fromisoformat(desde) - timedelta(days=margen_notas)).isoformat()},
     ).fetchall()
