@@ -35,7 +35,7 @@ def test_con_patron_manda_el_patron():
 
 
 def test_normalizar_quita_rastreo_y_ancla_pero_no_la_query_util():
-    assert normalizar("https://WWW.Ej.es/a?id=7&utm_medium=x&fbclid=1#c") == "https://www.ej.es/a?id=7"
+    assert normalizar("https://WWW.Ej.es/a?id=7&utm_medium=x&fbclid=1&qfr=1#c") == "https://www.ej.es/a?id=7"
 
 
 def test_subdominio_cuenta_como_del_medio():

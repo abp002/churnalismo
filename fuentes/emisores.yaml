@@ -1,0 +1,33 @@
+# Emisores de notas de prensa (docs/plano.md, «Lo probado el 2026-10-26»).
+# Cada uno con sus listados o feeds y el `patron` que distingue una nota del resto de enlaces.
+# `tipo` hace de grupo: quién emite, no un grupo editorial.
+emisores:
+  - id: moncloa
+    nombre: La Moncloa
+    tipo: gobierno
+    listados: [https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/Paginas/index.aspx]
+    # Actividad del presidente y Consejo de Ministros (resúmenes y referencias).
+    rss:
+      - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=1
+      - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=15
+      - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=16
+    patron: /serviciosdeprensa/notasprensa/.+/Paginas/20\d\d/
+  - id: europapress-comunicados
+    nombre: Europa Press Comunicados
+    tipo: distribuidora
+    # Unas 60 notas al día, 15 por página.
+    listados:
+      - https://www.europapress.es/comunicados/
+      - https://www.europapress.es/comunicados/2/
+      - https://www.europapress.es/comunicados/3/
+    patron: /comunicados/.+-\d{14}\.html
+  - id: comunicae
+    nombre: Comunicae
+    tipo: distribuidora
+    listados: [https://comunicae.es/notas-de-prensa/]
+    patron: /notas-de-prensa/[^/]+$
+  - id: prnewswire
+    nombre: PR Newswire en español
+    tipo: distribuidora
+    listados: ["https://www.prnewswire.com/es/news-releases/?page=1&pagesize=100"]
+    patron: /es/comunicados-de-prensa/.+-\d{9}\.html

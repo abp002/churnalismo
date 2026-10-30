@@ -7,7 +7,7 @@ import feedparser
 from lxml import etree
 from lxml import html as lhtml
 
-_RASTREO = re.compile(r"^(utm_|fbclid$|gclid$|ref$|int$|cid$|ns_)", re.I)
+_RASTREO = re.compile(r"^(utm_|fbclid$|gclid$|ref$|int$|cid$|ns_|qfr$)", re.I)
 # Secciones que nunca son una pieza que pueda copiar una nota.
 _NO_PIEZA = re.compile(
     r"(/tags?/|-directo|/temas?/|/autor|/author|/firmas?/|/videos?/|/fotos?/|/galerias?/|/directo|/live/"
