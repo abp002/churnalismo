@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -34,7 +35,8 @@ MIN_PALABRAS = 80
 
 _cliente = httpx.Client(headers={"User-Agent": UA, "From": "contacto@alejandroborrego.dev"}, timeout=20, follow_redirects=True)
 _robots: dict[str, RobotFileParser | None] = {}
-_zstd = zstandard.ZstdCompressor(level=10)
+# Un ZstdCompressor no se puede compartir entre hilos: compartido, el proceso muere con SIGSEGV.
+_local = threading.local()
 
 
 def _get(url: str) -> httpx.Response:
@@ -102,7 +104,9 @@ def _guardar_html(dir_datos: Path, url: str, contenido: bytes) -> str:
     rel = Path(datetime.now(timezone.utc).strftime("%Y/%m/%d")) / f"{sha}.html.zst"
     destino = dir_datos / "html" / rel
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_bytes(_zstd.compress(contenido))
+    if not hasattr(_local, "zstd"):
+        _local.zstd = zstandard.ZstdCompressor(level=10)
+    destino.write_bytes(_local.zstd.compress(contenido))
     return str(rel)
 
 

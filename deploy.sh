@@ -27,6 +27,13 @@ echo "▸ comprobando"
 for i in $(seq 1 30); do
   if ssh "$NAS" "docker logs churnalismo 2>&1 | grep -q 'descubiertas'"; then
     ssh "$NAS" "docker logs --tail 5 churnalismo"
+    # Que haya registrado fuentes no basta: el 2026-10-30 se caía y Docker lo reiniciaba cada 20 s.
+    sleep 60
+    reinicios=$(ssh "$NAS" "docker inspect -f '{{.RestartCount}}' churnalismo")
+    if [ "$reinicios" != 0 ]; then
+      echo "✗ el recolector se ha reiniciado $reinicios veces" >&2
+      exit 1
+    fi
     echo "✓ recolector en marcha"
     exit 0
   fi
