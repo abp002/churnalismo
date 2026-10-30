@@ -170,6 +170,14 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
 - **Notas de prensa accesibles**: La Moncloa (sala de prensa y RSS), Europa Press Comunicados,
   Comunicae y PR Newswire en español. Business Wire da 403. El 2026-10-30 el RSS de Comunicae
   ya no da nada y se lee su listado; el índice de La Moncloa solo enseña 5 notas (unas 2 al día).
+- **Emisores de la muestra (2026-10-30)**: 30, en `fuentes/emisores.yaml`. Son 13 ministerios y organismos
+  del Gobierno con sala de prensa propia, el INE y el Banco de España, Madrid y Andalucía, PP, Vox y Sumar,
+  y seis empresas del IBEX (Telefónica, Repsol, Red Eléctrica, Indra, Inditex y Cellnex).
+  Se quedan fuera, por D12 o porque no se pueden leer:
+  - **Dan 403:** CNMV, Inclusión, Seguridad Social, Adif, Iberdrola, Sabadell, Mercadona y El Corte Inglés.
+  - **Certificado roto:** Trabajo y Agricultura.
+  - **Sin enlaces si no se ejecuta JavaScript:** PSOE, CGPJ, Santander, Acciona, ACS, Amadeus, Renfe, la Generalitat Valenciana y la Junta de Castilla y León.
+  - **Publica en gallego:** la Xunta.
 - **GDELT**: gratis, desde 2015, pero solo artículos con «eventos». Sirve para descubrir dominios.
 - **Volumen estimado**: ~2.900 medios × ~30 artículos/día ≈ 90.000 al día, ~1 petición/s.
 

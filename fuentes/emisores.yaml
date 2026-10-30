@@ -31,3 +31,44 @@ emisores:
     tipo: distribuidora
     listados: ["https://www.prnewswire.com/es/news-releases/?page=1&pagesize=100"]
     patron: /es/comunicados-de-prensa/.+-\d{9}\.html
+
+  # Ministerios con sala de prensa propia (la de La Moncloa solo recoge una parte).
+  - {id: hacienda, nombre: Ministerio de Hacienda, tipo: gobierno, listados: [https://www.hacienda.gob.es/es-es/prensa/paginas/notasprensahome.aspx], patron: '(?i)/prensa/noticias/paginas/20\d\d/'}
+  - {id: interior, nombre: Ministerio del Interior, tipo: gobierno, listados: [https://www.interior.gob.es/opencms/es/prensa/noticias/], patron: /opencms/es/detalle/articulo/}
+  - {id: transportes, nombre: Ministerio de Transportes, tipo: gobierno, listados: [https://www.transportes.gob.es/ministerio/comunicacion/sala-prensa], patron: '/sala-prensa/[a-z]{3}-\d{8}-\d{4}'}
+  - {id: miteco, nombre: Ministerio para la Transición Ecológica, tipo: gobierno, listados: [https://www.miteco.gob.es/es/prensa/ultimas-noticias.html], patron: '/es/prensa/ultimas-noticias/20\d\d/'}
+  - {id: defensa, nombre: Ministerio de Defensa, tipo: gobierno, listados: [https://www.defensa.gob.es/gabinete/notasPrensa/], patron: '/gabinete/notasPrensa/20\d\d/'}
+  - {id: vivienda, nombre: Ministerio de Vivienda, tipo: gobierno, listados: [https://www.mivau.gob.es/el-ministerio/sala-de-prensa/noticias], patron: '/noticias/[a-z]{3}-\d{8}-\d{4}'}
+  - id: exteriores
+    nombre: Ministerio de Asuntos Exteriores
+    tipo: gobierno
+    listados: [https://www.exteriores.gob.es/es/Comunicacion/NotasPrensa, https://www.exteriores.gob.es/es/Comunicacion/Comunicados]
+    patron: '/Comunicacion/(NotasPrensa|Comunicados)/Paginas/20\d\d_'
+  - {id: cultura, nombre: Ministerio de Cultura, tipo: gobierno, listados: [https://www.cultura.gob.es/actualidad.html], patron: '/actualidad/20\d\d/\d\d/'}
+  - {id: ciencia, nombre: Ministerio de Ciencia, tipo: gobierno, listados: [https://www.ciencia.gob.es/Actualidad.html], patron: '/Noticias/20\d\d/'}
+  - {id: igualdad, nombre: Ministerio de Igualdad, tipo: gobierno, listados: [https://www.igualdad.gob.es/comunicacion/sala-de-prensa/], patron: '/sala-de-prensa/[^/]+/$'}
+  # Su listado trae todo el archivo: solo las notas desde la 6950.
+  - {id: sanidad, nombre: Ministerio de Sanidad, tipo: gobierno, listados: [https://www.sanidad.gob.es/gabinete/notasPrensa.do], patron: 'notasPrensa\.do\?id=(69[5-9]\d|[7-9]\d{3})$'}
+  - {id: guardiacivil, nombre: Guardia Civil, tipo: gobierno, listados: [https://web.guardiacivil.es/es/destacados/noticias/], patron: '/destacados/noticias/[^/]+/$'}
+  - {id: dgt, nombre: Dirección General de Tráfico, tipo: gobierno, listados: [https://www.dgt.es/comunicacion/notas-de-prensa/], patron: /comunicacion/notas-de-prensa/.+}
+
+  # Instituciones.
+  - {id: ine, nombre: INE, tipo: institución, listados: [https://www.ine.es/dyngs/Prensa/notasPrensa.htm], patron: '/dyngs/Prensa/[A-Z][A-Z0-9]+\.htm$'}
+  - {id: bde, nombre: Banco de España, tipo: institución, listados: [https://www.bde.es/wbe/es/noticias-eventos/actualidad-banco-espana/notas-banco-espana/], patron: '/notas-banco-espana/[^/?]+\.html$'}
+
+  # Comunidades autónomas que publican en castellano.
+  - {id: madrid, nombre: Comunidad de Madrid, tipo: comunidad, listados: [https://www.comunidad.madrid/, https://www.comunidad.madrid/notas-prensa], patron: '/noticias/20\d\d/\d\d/\d\d/'}
+  - {id: andalucia, nombre: Junta de Andalucía, tipo: comunidad, listados: [https://www.juntadeandalucia.es/presidencia/portavoz/], patron: '/presidencia/portavoz/\d{5,}/'}
+
+  # Partidos.
+  - {id: pp, nombre: Partido Popular, tipo: partido, listados: [https://www.pp.es/actualidad/noticias/], patron: /actualidad/articulos/}
+  - {id: vox, nombre: Vox, tipo: partido, listados: [https://www.voxespana.es/noticias], patron: '-202[6-9]\d{4}($|\?)'}
+  - {id: sumar, nombre: Sumar, tipo: partido, listados: [https://movimientosumar.es/tema/actualidad/], patron: '^https://movimientosumar\.es/[a-z0-9]+(-[a-z0-9]+){3,}/$'}
+
+  # Empresas del IBEX con sala de prensa legible sin JavaScript.
+  - {id: telefonica, nombre: Telefónica, tipo: empresa, listados: [https://www.telefonica.com/es/sala-comunicacion/prensa/], patron: '/sala-comunicacion/prensa/[^/]+/$'}
+  - {id: repsol, nombre: Repsol, tipo: empresa, listados: [https://www.repsol.com/es/sala-prensa/notas-prensa/index.cshtml], patron: '/notas-prensa/20\d\d/'}
+  - {id: redeia, nombre: Red Eléctrica, tipo: empresa, listados: [https://www.ree.es/es/sala-de-prensa/actualidad], patron: '/actualidad/nota-de-prensa[^/]*/20\d\d/'}
+  - {id: indra, nombre: Indra, tipo: empresa, listados: [https://www.indragroup.com/es/noticias], patron: '/es/noticias/[^/]+$'}
+  - {id: inditex, nombre: Inditex, tipo: empresa, listados: [https://www.inditex.com/itxcomweb/es/es/prensa/noticias], patron: /prensa/detalle-noticias/}
+  - {id: cellnex, nombre: Cellnex, tipo: empresa, listados: [https://www.cellnex.com/es/sala-prensa/], patron: '/es/noticias/[^/]+/$'}
