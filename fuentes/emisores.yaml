@@ -11,6 +11,7 @@ emisores:
       - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=1
       - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=15
       - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=16
+      - https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=42
     patron: /serviciosdeprensa/notasprensa/.+/Paginas/20\d\d/
   - id: europapress-comunicados
     nombre: Europa Press Comunicados
@@ -52,20 +53,32 @@ emisores:
   - {id: guardiacivil, nombre: Guardia Civil, tipo: gobierno, listados: [https://web.guardiacivil.es/es/destacados/noticias/], patron: '/destacados/noticias/[^/]+/$'}
   - {id: dgt, nombre: Dirección General de Tráfico, tipo: gobierno, listados: [https://www.dgt.es/comunicacion/notas-de-prensa/], patron: '/comunicacion/notas-de-prensa/20\d{6}-'}
 
+  - {id: aeat, nombre: Agencia Tributaria, tipo: gobierno, rss: [https://sede.agenciatributaria.gob.es/Sede/sala-prensa/notas-prensa.xml]}
+
   # Instituciones.
+  - {id: aemet, nombre: AEMET, tipo: institución, rss: [https://www.aemet.es/es/rss/noticias.rss]}
   - {id: ine, nombre: INE, tipo: institución, listados: [https://www.ine.es/dyngs/Prensa/notasPrensa.htm], patron: '/dyngs/Prensa/[A-Z][A-Z0-9]+\.htm$'}
-  - {id: bde, nombre: Banco de España, tipo: institución, listados: [https://www.bde.es/wbe/es/noticias-eventos/actualidad-banco-espana/notas-banco-espana/], patron: '/notas-banco-espana/[^/?]+\.html$'}
+  - {id: bde, nombre: Banco de España, tipo: institución, listados: [https://www.bde.es/wbe/es/noticias-eventos/actualidad-banco-espana/notas-banco-espana/], patron: '/notas-banco-espana/[^/?]+\.html$', rss: [https://www.bde.es/wbe/es/inicio/rss/rss-noticias/]}
 
   # Comunidades autónomas que publican en castellano.
-  - {id: madrid, nombre: Comunidad de Madrid, tipo: comunidad, listados: [https://www.comunidad.madrid/, https://www.comunidad.madrid/notas-prensa], patron: '/noticias/20\d\d/\d\d/\d\d/'}
+  - {id: madrid, nombre: Comunidad de Madrid, tipo: comunidad, listados: [https://www.comunidad.madrid/, https://www.comunidad.madrid/notas-prensa], patron: '/noticias/20\d\d/\d\d/\d\d/', rss: [https://www.comunidad.madrid/rss/latest-news.xml]}
   - {id: andalucia, nombre: Junta de Andalucía, tipo: comunidad, listados: [https://www.juntadeandalucia.es/presidencia/portavoz/], patron: '/presidencia/portavoz/\d{5,}/'}
+
+  - {id: castillalamancha, nombre: Junta de Castilla-La Mancha, tipo: comunidad, rss: [https://www.castillalamancha.es/notas-de-prensa/rss.xml]}
+  - {id: canarias, nombre: Gobierno de Canarias, tipo: comunidad, rss: [https://www3.gobiernodecanarias.org/noticias/feed/]}
+
+  # Sindicatos y patronal.
+  - {id: ccoo, nombre: CCOO, tipo: sindicato, rss: [https://www.ccoo.es/rss.php]}
+  - {id: ugt, nombre: UGT, tipo: sindicato, rss: [https://www.ugt.es/rss.xml]}
+  - {id: cepyme, nombre: Cepyme, tipo: patronal, rss: [https://cepyme.es/feed/]}
 
   # Partidos.
   - {id: pp, nombre: Partido Popular, tipo: partido, listados: [https://www.pp.es/actualidad/noticias/], patron: /actualidad/articulos/}
   - {id: vox, nombre: Vox, tipo: partido, listados: [https://www.voxespana.es/noticias], patron: '-202[6-9]\d{4}($|\?)'}
-  - {id: sumar, nombre: Sumar, tipo: partido, listados: [https://movimientosumar.es/tema/actualidad/], patron: '^https://movimientosumar\.es/[a-z0-9]+(-[a-z0-9]+){3,}/$'}
+  - {id: sumar, nombre: Sumar, tipo: partido, rss: [https://movimientosumar.es/feed/]}
 
   # Empresas del IBEX con sala de prensa legible sin JavaScript.
+  - {id: bbva, nombre: BBVA, tipo: empresa, rss: [https://www.bbva.com/es/rss/notas-de-prensa/]}
   - {id: telefonica, nombre: Telefónica, tipo: empresa, listados: [https://www.telefonica.com/es/sala-comunicacion/prensa/], patron: '/sala-comunicacion/prensa/[^/]+/$'}
   - {id: repsol, nombre: Repsol, tipo: empresa, listados: [https://www.repsol.com/es/sala-prensa/notas-prensa/index.cshtml], patron: '/notas-prensa/20\d\d/'}
   - {id: redeia, nombre: Red Eléctrica, tipo: empresa, listados: [https://www.ree.es/es/sala-de-prensa/actualidad], patron: '/actualidad/nota-de-prensa[^/]*/20\d\d/'}

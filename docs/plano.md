@@ -170,7 +170,7 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
 - **Notas de prensa accesibles**: La Moncloa (sala de prensa y RSS), Europa Press Comunicados,
   Comunicae y PR Newswire en español. Business Wire da 403. El 2026-10-30 el RSS de Comunicae
   ya no da nada y se lee su listado; el índice de La Moncloa solo enseña 5 notas (unas 2 al día).
-- **Emisores de la muestra (2026-10-30)**: 30, en `fuentes/emisores.yaml`. Son 13 ministerios y organismos
+- **Emisores de la muestra (2026-10-30)**: 38, en `fuentes/emisores.yaml` (los 30 primeros más 8 que solo dan RSS: AEAT, AEMET, Castilla-La Mancha, Canarias, CCOO, UGT, Cepyme y BBVA). Son 13 ministerios y organismos
   del Gobierno con sala de prensa propia, el INE y el Banco de España, Madrid y Andalucía, PP, Vox y Sumar,
   y seis empresas del IBEX (Telefónica, Repsol, Red Eléctrica, Indra, Inditex y Cellnex).
   Se quedan fuera, por D12 o porque no se pueden leer:
@@ -178,6 +178,7 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
   - **Certificado roto:** Trabajo y Agricultura.
   - **Sin enlaces si no se ejecuta JavaScript:** PSOE, CGPJ, Santander, Acciona, ACS, Amadeus, Renfe, la Generalitat Valenciana y la Junta de Castilla y León.
   - **Publica en gallego:** la Xunta.
+  - **Por correo** (issue #5): casi ningún organismo público ofrece alta abierta. Sí la ofrecen La Moncloa, el Banco de España, Andalucía, Navarra, Asturias, Repsol, Telefónica, Endesa, Ferrovial, Redeia y el PNV; casi todas tienen captcha, así que el alta se hace a mano. Los correos de prensa salen de la [Agenda de la Comunicación de La Moncloa](https://www.lamoncloa.gob.es/serviciosdeprensa/agendacom/Documents/Agenda2026-2027.pdf).
 - **GDELT**: gratis, desde 2015, pero solo artículos con «eventos». Sirve para descubrir dominios.
 - **Volumen estimado**: ~2.900 medios × ~30 artículos/día ≈ 90.000 al día, ~1 petición/s.
 
