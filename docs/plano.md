@@ -236,7 +236,7 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 
 - [x] ¿Para quién es? → para el público general (2026-10-26).
 - [x] ¿Cuánto tiempo le das? → sin límite si el proyecto merece la pena; máquinas: rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
-- [ ] **Bloquea**: rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos.
+- [ ] **Bloquea**: rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos. La semana va del 2026-10-30 al 2026-11-06: hasta el 30 no había notas y el recolector se reiniciaba en bucle (issues #2 y #3).
 - [x] ¿Prensa Ibérica y El Economista? → Prensa Ibérica entra con D12. El Economista queda fuera: su Akamai rechaza también a un navegador por curl y no está en Wayback; entrar exigiría saltarse la protección (2026-10-26).
 - [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
 - [ ] ¿PRISA? El País, Cadena SER, Cinco Días y HuffPost dan 403 en la mayoría de pasadas. Hasta el 2026-10-30 el recolector se caía y volvía a arrancar cada ~20 s (issue #3), y las de PRISA, que son las primeras de la lista, se llevaban una petición a la portada en cada arranque. Hay que ver si con el ritmo normal (una pasada cada 30 min) vuelven a abrir. Si no, por D12 quedan fuera.
