@@ -1,4 +1,4 @@
-from churnalismo.descubrir import de_feed, de_listado, feeds_de_portada, normalizar, parece_articulo
+from churnalismo.descubrir import de_feed, de_listado, de_sitemap, feeds_de_portada, normalizar, parece_articulo
 
 PORTADA = """
 <html><head>
@@ -52,3 +52,24 @@ def test_de_feed():
       <item><title>b</title><link>https://www.ej.es/f-g-h-i-j</link></item>
     </channel></rss>"""
     assert de_feed(rss) == ["https://www.ej.es/a-b-c-d-e", "https://www.ej.es/f-g-h-i-j"]
+
+
+def test_de_sitemap_saca_las_paginas_y_no_sus_imagenes_ni_videos():
+    xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://www.ej.es/economia/una-pieza-de-economia_1_123456.html</loc>
+    <image:image><image:loc>https://static.ej.es/clip/foto_16-9_x724y716.jpg</image:loc></image:image>
+    <video:video><video:player_loc>https://www.ej.es/video/7</video:player_loc></video:video>
+  </url>
+</urlset>"""
+    assert de_sitemap(xml) == ["https://www.ej.es/economia/una-pieza-de-economia_1_123456.html"]
+
+
+def test_de_sitemap_de_un_indice_saca_los_sitemaps():
+    xml = b"""<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://www.ej.es/sitemap-noticias-1.xml</loc></sitemap>
+</sitemapindex>"""
+    assert de_sitemap(xml) == ["https://www.ej.es/sitemap-noticias-1.xml"]

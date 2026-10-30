@@ -15,7 +15,6 @@ from urllib.robotparser import RobotFileParser
 import httpx
 import trafilatura
 import zstandard
-from lxml import etree
 
 from . import almacen, descubrir
 from .config import Fuente
@@ -69,14 +68,6 @@ def _sitemaps_de_noticias(portada: str) -> list[str]:
     return [m for m in mapas if re.search(r"news|noticias|google", m, re.I)][:3]
 
 
-def _locs(xml: bytes) -> list[str]:
-    try:
-        raiz = etree.fromstring(xml)
-    except etree.XMLSyntaxError:
-        return []
-    return [e.text.strip() for e in raiz.iter("{*}loc") if e.text]
-
-
 def descubrir_fuente(f: Fuente) -> list[str]:
     urls: list[str] = []
     for feed in f.rss:
@@ -92,10 +83,10 @@ def descubrir_fuente(f: Fuente) -> list[str]:
             for feed in descubrir.feeds_de_portada(r.text, str(r.url))[:5]:
                 urls += descubrir.de_feed(_get(feed).text)
         for mapa in _sitemaps_de_noticias(f.portada):
-            locs = _locs(_get(mapa).content)
+            locs = descubrir.de_sitemap(_get(mapa).content)
             # Un índice de sitemaps lista otros sitemaps: se baja solo el primero (el más reciente).
             if locs and locs[0].endswith(".xml"):
-                locs = _locs(_get(locs[0]).content)
+                locs = descubrir.de_sitemap(_get(locs[0]).content)
             urls += [descubrir.normalizar(u) for u in locs]
     urls = [u for u in dict.fromkeys(urls) if descubrir.del_dominio(u, f.dominio)]
     if not urls:
@@ -130,9 +121,16 @@ def bajar(f: Fuente, url: str, dir_datos: Path) -> dict:
     if r.status_code != 200:
         p["error"] = f"http {r.status_code}"
         return p
+    if "html" not in r.headers.get("content-type", "html"):
+        p["error"] = f"no es html: {r.headers['content-type'][:80]}"
+        return p
     p["html"] = _guardar_html(dir_datos, url, r.content)
-    meta = trafilatura.extract(r.text, output_format="json", with_metadata=True, url=url)
-    datos = json.loads(meta) if meta else {}
+    try:
+        meta = trafilatura.extract(r.text, output_format="json", with_metadata=True, url=url)
+        datos = json.loads(meta) if meta else {}
+    except Exception as e:  # se guarda con su error: si no, vuelve a salir pendiente en cada pasada
+        p["error"] = f"extracción: {type(e).__name__}"
+        return p
     texto = datos.get("text") or ""
     p.update(titulo=datos.get("title"), autor=datos.get("author"), fecha_pub=datos.get("date"),
              palabras=len(texto.split()))

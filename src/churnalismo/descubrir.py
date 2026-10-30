@@ -4,6 +4,7 @@ import re
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import feedparser
+from lxml import etree
 from lxml import html as lhtml
 
 _RASTREO = re.compile(r"^(utm_|fbclid$|gclid$|ref$|int$|cid$|ns_)", re.I)
@@ -75,3 +76,13 @@ def feeds_de_portada(contenido: str, base: str) -> list[str]:
 def de_feed(contenido: str) -> list[str]:
     feed = feedparser.parse(contenido)
     return list(dict.fromkeys(normalizar(e.link) for e in feed.entries if e.get("link")))
+
+
+def de_sitemap(xml: bytes) -> list[str]:
+    """Las URLs de un sitemap o de un índice de sitemaps; no las de sus imágenes ni vídeos."""
+    try:
+        raiz = etree.fromstring(xml)
+    except etree.XMLSyntaxError:
+        return []
+    locs = raiz.findall("{*}url/{*}loc") + raiz.findall("{*}sitemap/{*}loc")
+    return [e.text.strip() for e in locs if e.text]
