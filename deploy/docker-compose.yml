@@ -23,5 +23,9 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://churn:${POSTGRES_PASSWORD}@db:5432/churn
+      # Buzón de notas por correo; sin usuario, no se lee.
+      CHURN_IMAP_HOST: ${CHURN_IMAP_HOST:-imap.gmail.com}
+      CHURN_IMAP_USER: ${CHURN_IMAP_USER:-}
+      CHURN_IMAP_PASS: ${CHURN_IMAP_PASS:-}
     volumes:
       - /volume1/docker/appdata/churnalismo/datos:/datos

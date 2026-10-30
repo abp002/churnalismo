@@ -21,6 +21,7 @@ class Fuente:
     listados: list[str] = field(default_factory=list)
     patron: str | None = None
     excluir: str | None = None  # regex de URLs que no son de esta fuente
+    remitentes: list[str] = field(default_factory=list)  # dominios de correo, además de `dominio`
 
 
 def _dominio(url: str) -> str:
@@ -51,6 +52,7 @@ def cargar(dir_fuentes: Path | None = None) -> list[Fuente]:
                     id=e["id"], nombre=e["nombre"], clase="nota", grupo=e["tipo"],
                     dominio=e.get("dominio") or _dominio(primera),
                     rss=e.get("rss") or [], listados=e.get("listados") or [], patron=e.get("patron"),
+                    remitentes=e.get("remitentes") or [],
                 )
             )
     ids = [f.id for f in fuentes]

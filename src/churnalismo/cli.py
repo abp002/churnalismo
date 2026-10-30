@@ -2,9 +2,11 @@
 
 import argparse
 import logging
+import os
 import time
+from pathlib import Path
 
-from . import almacen, analizar, recoger
+from . import almacen, analizar, correo, recoger
 from .config import cargar
 
 
@@ -38,6 +40,11 @@ def main() -> None:
         while True:
             inicio = time.monotonic()
             recoger.pasada(cargar())  # se relee por si cambian las fuentes
+            if os.environ.get("CHURN_IMAP_USER"):
+                try:
+                    correo.pasada(Path(os.environ.get("CHURN_DATOS", "data")))
+                except Exception as e:  # un buzón caído no para el rastreo
+                    logging.warning("correo: %s: %s", type(e).__name__, e)
             time.sleep(max(0, a.cada - (time.monotonic() - inicio)))
     elif a.orden == "analizar":
         with almacen.conectar() as con:

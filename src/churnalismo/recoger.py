@@ -174,5 +174,7 @@ def pasada_fuente(f: Fuente, dir_datos: Path) -> None:
 def pasada(fuentes: list[Fuente], hilos: int = 12) -> None:
     dir_datos = Path(os.environ.get("CHURN_DATOS", "data"))
     # Cada fuente va en su hilo y pide en serie: nunca hay dos peticiones a la vez a la misma fuente.
+    # Los emisores que solo llegan por correo no tienen nada que rastrear.
+    web = [f for f in fuentes if f.portada or f.rss or f.listados]
     with ThreadPoolExecutor(hilos) as ex:
-        list(ex.map(lambda f: pasada_fuente(f, dir_datos), fuentes))
+        list(ex.map(lambda f: pasada_fuente(f, dir_datos), web))
