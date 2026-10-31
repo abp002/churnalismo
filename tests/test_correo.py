@@ -1,7 +1,9 @@
 from email.message import EmailMessage
 
 from churnalismo.config import Fuente
-from churnalismo.correo import nota_de_correo
+from datetime import date
+
+from churnalismo.correo import criterio, nota_de_correo
 
 EMISORES = [
     Fuente(id="hacienda", nombre="Hacienda", clase="nota", grupo="gobierno", dominio="hacienda.gob.es"),
@@ -72,3 +74,8 @@ def test_una_nota_que_habla_de_verificar_sigue_siendo_nota():
 def test_un_correo_corto_no_es_una_nota():
     p = nota_de_correo(correo("prensa@hacienda.gob.es", "Convocatoria", "Rueda de prensa a las 12."), EMISORES)
     assert p["texto"] is None and p["error"] == "texto corto"
+
+
+def test_solo_se_buscan_los_correos_sin_leer_recientes():
+    # Un buzón antiguo con miles de correos sin leer frenaba el bucle entero (#6).
+    assert criterio(date(2026, 10, 31)) == "(UNSEEN SINCE 29-Oct-2026)"

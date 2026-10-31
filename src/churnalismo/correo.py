@@ -10,6 +10,7 @@ import imaplib
 import logging
 import os
 import re
+from datetime import date, timedelta
 from email.message import EmailMessage
 from email.policy import default
 from email.utils import parseaddr, parsedate_to_datetime
@@ -27,6 +28,16 @@ log = logging.getLogger("churnalismo")
 # Por el asunto: «verifica» a secas puede ser una nota («Hacienda verifica…»).
 _CONFIRMAR = re.compile(r"confirm|suscrip|verifi\w* (tu|su) (correo|e-?mail|direcci|cuenta)", re.I)
 _ENLACE = re.compile(r"https?://[^\s<>\"']+")
+# Un buzón con atasco de correos sin leer frenaba el bucle entero (#6): solo los últimos días,
+# y como mucho TOPE por vuelta.
+DIAS = 2
+TOPE = 200
+_MESES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def criterio(hoy: date) -> str:
+    d = hoy - timedelta(days=DIAS)
+    return f"(UNSEEN SINCE {d.day:02d}-{_MESES[d.month - 1]}-{d.year})"
 
 
 def _dominio(remitente: str) -> str:
@@ -90,9 +101,10 @@ def pasada(dir_datos: Path) -> None:
     try:
         imap.login(os.environ["CHURN_IMAP_USER"], os.environ["CHURN_IMAP_PASS"])
         imap.select("INBOX")
-        _, ids = imap.search(None, "UNSEEN")
+        _, ids = imap.search(None, criterio(date.today()))
+        nuevos = ids[0].split()[:TOPE]
         guardadas = 0
-        for i in ids[0].split():
+        for i in nuevos:
             _, datos = imap.fetch(i, "(BODY.PEEK[])")
             crudo = datos[0][1]
             msg = email.message_from_bytes(crudo, policy=default)
@@ -103,7 +115,7 @@ def pasada(dir_datos: Path) -> None:
             guardadas += p["texto"] is not None
             if p["error"] and p["error"].startswith("confirmación"):
                 log.warning("correo de %s: %s", p["fuente"], p["error"])
-        log.info("correo: %d nuevos, %d notas", len(ids[0].split()), guardadas)
+        log.info("correo: %d nuevos, %d notas", len(nuevos), guardadas)
     finally:
         imap.logout()
         con.close()
