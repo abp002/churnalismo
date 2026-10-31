@@ -58,6 +58,8 @@ emisores:
   # Instituciones.
   - {id: aemet, nombre: AEMET, tipo: institución, rss: [https://www.aemet.es/es/rss/noticias.rss]}
   - {id: ine, nombre: INE, tipo: institución, listados: [https://www.ine.es/dyngs/Prensa/notasPrensa.htm], patron: '/dyngs/Prensa/[A-Z][A-Z0-9]+\.htm$'}
+  # Su feed lo prohíbe el robots.txt; el listado no.
+  - {id: airef, nombre: AIReF, tipo: institución, listados: [https://www.airef.es/es/noticias/], patron: '/es/noticias/[^/?]+/$'}
   - {id: bde, nombre: Banco de España, tipo: institución, listados: [https://www.bde.es/wbe/es/noticias-eventos/actualidad-banco-espana/notas-banco-espana/], patron: '/notas-banco-espana/[^/?]+\.html$', rss: [https://www.bde.es/wbe/es/inicio/rss/rss-noticias/]}
 
   # Comunidades autónomas que publican en castellano.

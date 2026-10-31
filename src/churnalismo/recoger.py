@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import ssl
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
+import certifi
 import httpx
 import trafilatura
 import zstandard
@@ -33,7 +35,12 @@ BLOQUEO = (403, 429)
 MAX_BLOQUEOS = 3  # seguidos: la fuente se deja hasta la pasada siguiente
 MIN_PALABRAS = 80
 
-_cliente = httpx.Client(headers={"User-Agent": UA, "From": "contacto@alejandroborrego.dev"}, timeout=20, follow_redirects=True)
+# Algunos servidores de la administración no envían el certificado intermedio de la FNMT: se añade
+# a las raíces de siempre, sin dejar de verificar.
+_tls = ssl.create_default_context(cafile=certifi.where())
+_tls.load_verify_locations(Path(__file__).with_name("intermedios.pem"))
+_cliente = httpx.Client(headers={"User-Agent": UA, "From": "contacto@alejandroborrego.dev"}, timeout=20,
+                        follow_redirects=True, verify=_tls)
 _robots: dict[str, RobotFileParser | None] = {}
 # Un ZstdCompressor no se puede compartir entre hilos: compartido, el proceso muere con SIGSEGV.
 _local = threading.local()
