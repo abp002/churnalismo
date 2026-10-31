@@ -12,7 +12,7 @@ Issues: abp002/churnalismo
   - `descubrir.py`: URLs de pieza desde portadas, listados y feeds (sin red, testeable).
   - `recoger.py`: una pasada por fuente (descubrir, robots.txt, bajar, `trafilatura`, guardar). Se identifica con su propio user-agent.
   - `comparar.py`: shingles de 5 palabras y contención (la lógica que decide qué es copia).
-  - `correo.py`: notas que llegan por correo a un buzón suscrito a las salas de prensa (IMAP, en cada vuelta del bucle si hay `CHURN_IMAP_USER`). Un emisor solo por correo va en `emisores.yaml` con `dominio` y sin listados; `remitentes` añade otros dominios de envío.
+  - `correo.py`: notas que llegan por correo a un buzón suscrito a las salas de prensa (IMAP, en cada vuelta del bucle si hay `CHURN_IMAP_USER`; solo los sin leer de los dos últimos días, 200 por vuelta). Un emisor solo por correo va en `emisores.yaml` con `dominio` y sin listados; `remitentes` añade otros dominios de envío.
   - `analizar.py`: el listón del prerregistro sobre una muestra (candidatos por muestreo de shingles, luego contención exacta).
   - `almacen.py`: PostgreSQL (`piezas`, `pasadas`). El HTML crudo va comprimido con zstd en `$CHURN_DATOS/html/AAAA/MM/DD/`.
 - Fuentes en `fuentes/medios.yaml` (con su grupo editorial: la sindicación dentro del grupo no cuenta como copia) y `fuentes/emisores.yaml` (notas de prensa, cada una con su listado y su `patron`).
