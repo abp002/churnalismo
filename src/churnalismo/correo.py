@@ -1,7 +1,8 @@
 """Notas de prensa que llegan por correo a un buzón suscrito a las listas de las salas de prensa.
 
 El buzón se lee por IMAP (CHURN_IMAP_HOST, CHURN_IMAP_USER, CHURN_IMAP_PASS). Cada correo sin
-leer se guarda como una nota y se marca como leído; el correo crudo se guarda como el HTML.
+leer de un emisor declarado se guarda como una nota y se marca como leído; el correo crudo se
+guarda como el HTML. De los demás remitentes solo queda el dominio.
 """
 
 import email
@@ -83,7 +84,11 @@ def nota_de_correo(msg: EmailMessage, emisores: list[Fuente]) -> dict:
     p = {"url": f"correo:{msgid}", "fuente": f.id if f else f"correo:{dominio}", "clase": "nota",
          "grupo": f.grupo if f else "correo", "titulo": asunto, "autor": parseaddr(msg.get("From", ""))[0] or None,
          "fecha_pub": fecha, "http": None, "palabras": len(texto.split()), "texto": None, "html": None, "error": None}
-    if _CONFIRMAR.search(asunto):
+    if f is None:
+        # #7: el buzón también recibe publicidad y avisos de cuentas. De un remitente no declarado
+        # solo queda el dominio, para ver en `estado` qué sala de prensa falta en emisores.yaml.
+        p.update(titulo=None, autor=None, palabras=0, error="remitente desconocido")
+    elif _CONFIRMAR.search(asunto):
         enlaces = _ENLACE.findall(texto)
         p["error"] = f"confirmación pendiente: {' '.join(enlaces[:3])}"[:500]
     elif p["palabras"] < MIN_PALABRAS:
@@ -109,7 +114,8 @@ def pasada(dir_datos: Path) -> None:
             crudo = datos[0][1]
             msg = email.message_from_bytes(crudo, policy=default)
             p = nota_de_correo(msg, emisores)
-            p["html"] = _guardar_html(dir_datos, p["url"], crudo)
+            if p["error"] != "remitente desconocido":
+                p["html"] = _guardar_html(dir_datos, p["url"], crudo)
             almacen.guardar(con, p)
             imap.store(i, "+FLAGS", "\\Seen")
             guardadas += p["texto"] is not None

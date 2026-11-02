@@ -87,3 +87,8 @@ emisores:
   - {id: indra, nombre: Indra, tipo: empresa, listados: [https://www.indragroup.com/es/noticias], patron: '/es/noticias/[^/]+$'}
   - {id: inditex, nombre: Inditex, tipo: empresa, listados: [https://www.inditex.com/itxcomweb/es/es/prensa/noticias], patron: /prensa/detalle-noticias/}
   - {id: cellnex, nombre: Cellnex, tipo: empresa, listados: [https://www.cellnex.com/es/sala-prensa/], patron: '/es/noticias/[^/]+/$'}
+
+  # Solo por correo (el buzón, src/churnalismo/correo.py): sin listados, `dominio` y `remitentes` de envío.
+  - {id: navarra, nombre: Gobierno de Navarra, tipo: comunidad, dominio: navarra.es}
+  - {id: asturias, nombre: Principado de Asturias, tipo: comunidad, dominio: asturias.es, remitentes: [asturias.org]}
+  - {id: ferrovial, nombre: Ferrovial, tipo: empresa, dominio: ferrovial.com, remitentes: [ferrovial.info]}

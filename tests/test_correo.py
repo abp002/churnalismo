@@ -43,9 +43,12 @@ def test_un_remitente_de_subdominio_o_de_la_lista_cuenta_como_el_emisor():
     assert nota_de_correo(correo("a@iberdrola.es", "x", CUERPO), EMISORES)["fuente"] == "iberdrola"
 
 
-def test_un_remitente_desconocido_se_guarda_con_su_dominio():
-    p = nota_de_correo(correo("news@mail.otraempresa.com", "x", CUERPO), EMISORES)
+def test_un_remitente_desconocido_queda_solo_su_dominio_y_no_es_nota():
+    # #7: la publicidad del buzón entraba como nota de prensa.
+    p = nota_de_correo(correo("Tienda <news@mail.otraempresa.com>", "Ofertas para Ana", CUERPO), EMISORES)
     assert p["fuente"] == "correo:mail.otraempresa.com" and p["grupo"] == "correo"
+    assert p["texto"] is None and p["error"] == "remitente desconocido"
+    assert p["titulo"] is None and p["autor"] is None
 
 
 def test_un_correo_solo_html_se_guarda_sin_etiquetas():
