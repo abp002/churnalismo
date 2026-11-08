@@ -148,6 +148,8 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
   copias de verdad de un origen común que no recogemos: teletipos y comunicados de empresas (Bankinter),
   del INE, de tribunales o de Cercanías. Para la lectura del 6, el desglose separa notas, agencia y
   medios; para el producto, las fuentes de notas se quedan cortas.
+- **Lectura de la muestra (30-10 al 6-11, ejecutada el 2026-11-08)**: 63.275 piezas, 7.641 implicadas = **12,1 %**. Decisión: **sigue como está**. Desglose: 232 piezas con una nota (267 coincidencias), 2.000 con la agencia, 6.686 entre medios de distinto grupo, 843 solo por la agencia. La cifra no está congelada: `analizar` lee la base viva y un día después de cerrar la ventana habían entrado 300 piezas más (62.975 el 2026-11-07, también 12,1 %).
+- **Reparto entre La Voz de Galicia y Vocento**: son los dos grupos con más parejas (684). De las 127 piezas de La Voz implicadas, solo 4 son del suplemento XLSemanal; las otras 123 son noticias de España, deportes, economía o internacional con el mismo texto que los diarios de Vocento, lo que apunta a un acuerdo de contenidos o a Colpisa (sin confirmar: no lo declaran en la firma). El prerregistro cuenta «otro grupo» y no se retoca a posteriori; sin esas parejas saldría 11,1 %, la misma decisión. Para el ranking, es otro caso de origen común (#8).
 
 ## 3. Cómo se construye
 
@@ -251,7 +253,7 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 
 - [x] ¿Para quién es? → para el público general (2026-10-26).
 - [x] ¿Cuánto tiempo le das? → sin límite si el proyecto merece la pena; máquinas: rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
-- [ ] **Bloquea**: rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos. La semana va del 2026-10-30 al 2026-11-06: hasta el 30 no había notas y el recolector se reiniciaba en bucle (issues #2 y #3).
+- [x] **Bloquea** (hecho el 2026-11-08: 12,1 %, sigue como está): rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos. La semana va del 2026-10-30 al 2026-11-06: hasta el 30 no había notas y el recolector se reiniciaba en bucle (issues #2 y #3).
 - [x] ¿Prensa Ibérica y El Economista? → Prensa Ibérica entra con D12. El Economista queda fuera: su Akamai rechaza también a un navegador por curl y no está en Wayback; entrar exigiría saltarse la protección (2026-10-26).
 - [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
 - [ ] ¿PRISA? El País, Cadena SER, Cinco Días y HuffPost dan 403 en la mayoría de pasadas. Hasta el 2026-10-30 el recolector se caía y volvía a arrancar cada ~20 s (issue #3), y las de PRISA, que son las primeras de la lista, se llevaban una petición a la portada en cada arranque. Hay que ver si con el ritmo normal (una pasada cada 30 min) vuelven a abrir. Si no, por D12 quedan fuera.
