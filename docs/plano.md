@@ -2,30 +2,30 @@
 plano: churnalismo
 tipo: datos           # app | herramienta | juego | datos | otro
 estado: diseñando     # diseñando | listo | en obra | descartado
-actualizado: 2026-10-26
+actualizado: 2026-11-14
 recorrido: probado 2026-10-26 # pendiente | probado AAAA-MM-DD
 panel: pendiente      # pendiente | pasado AAAA-MM-DD
 apartados:            # vacío | borrador | cerrado | no aplica, en el orden de los ### del texto
-  vision: borrador
+  vision: cerrado
   problema: cerrado
   estado-del-arte: cerrado
-  lo-que-no-es: borrador
+  lo-que-no-es: cerrado
   apetito: cerrado
-  funcionalidades: vacío
+  funcionalidades: borrador
   uso: borrador
-  pantallas: vacío
-  exito: vacío
-  principios: vacío
-  arquitectura: vacío
+  pantallas: borrador
+  exito: cerrado
+  principios: cerrado
+  arquitectura: borrador
   datos: borrador
   decisiones: borrador
-  despliegue: vacío
-  seguridad: vacío
-  qa: vacío
-  hitos: vacío
-  riesgos: vacío
+  despliegue: borrador
+  seguridad: borrador
+  qa: cerrado
+  hitos: borrador
+  riesgos: borrador
   preguntas: borrador
-  escaparate: vacío
+  escaparate: borrador
 ---
 
 <!-- Plano hecho con /plano (~/.claude/skills/plano). La Bitácora lee este fichero:
@@ -37,7 +37,7 @@ apartados:            # vacío | borrador | cerrado | no aplica, en el orden de 
 
 # churnalismo
 
-> Detecta qué noticias de la prensa española son una nota de prensa copiada (o reescrita), de quién viene y qué medio lo hace más, con la prueba lado a lado.
+> Mide cuánto texto comparten los medios españoles y de dónde sale (agencia, nota de prensa u origen sin identificar), con la prueba lado a lado.
 
 ## 1. Por qué
 
@@ -56,8 +56,9 @@ todos los medios y no solo dos, y que funciona de forma continua y no como estud
 
 Hoy no se sabe qué parte de lo que publica la prensa española es una nota de prensa con otra
 firma. El único dato cuantitativo es de 2014, con dos diarios y solo breves de economía.
-**Para el público general** (decidido el 2026-10-26): una web pública con el ranking de qué
-medio copia más, de quién vienen las notas y cada caso con la prueba lado a lado. Al ser
+**Para el público general** (decidido el 2026-10-26): una web pública que enseña, por medio,
+qué parte de lo que publica es texto compartido y de dónde sale, de quién vienen las notas y
+cada caso con la prueba lado a lado. Desde D15 no hay ranking de «quién copia a quién». Al ser
 pública y señalar a medios, los falsos positivos son el mayor riesgo: nada se publica sin
 umbral calibrado a mano.
 
@@ -88,6 +89,8 @@ umbral calibrado a mano.
 - No mira medios de fuera de España.
 - No usa fuentes de pago (teletipos de EFE o Europa Press, MyNews, corpus de ELRA).
 - No juzga si copiar una nota está mal: mide y enseña la prueba.
+- No dice qué medio copia a otro: entre medios el texto compartido viene de agencias o notas (D15).
+- No publica las firmas de los periodistas: todo va agregado por medio.
 - La detección de textos redactados con IA queda para después de la v1.
 
 ### Apetito
@@ -101,7 +104,17 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
 
 | Funcionalidad | v1 | Después | Nunca |
 |---|---|---|---|
-| | | | |
+| Recolector continuo de ~40 medios y ~40 emisores (hecho) | ✓ | | |
+| Por medio y semana: % de piezas con texto compartido, por origen (nota, agencia, sin identificar) | ✓ | | |
+| Página de caso: la pieza junto a su nota o su gemela, con los pasajes comunes marcados | ✓ | | |
+| Por emisor: qué notas se publican más y en qué medios | ✓ | | |
+| Reescrituras de nota marcadas como «probable», aparte de la copia literal (D13) | ✓ | | |
+| Metodología pública con la precisión medida y lo que no se ve | ✓ | | |
+| Buscador «pega una nota» | | ✓ | |
+| Más medios por grupo y medios en catalán, euskera o gallego | | ✓ | |
+| Tendencia de textos con IA por medio (D5) | | ✓ | |
+| Ranking de qué medio copia a otro | | | ✓ (D15) |
+| Nota o puntuación de calidad de un medio | | | ✓ |
 
 ### Un uso entero, paso a paso
 
@@ -131,7 +144,21 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
 
 ### Pantallas
 
+Sin bocetos aún; se hacen en H1. Son cinco páginas estáticas:
+
+- **Portada**: la cifra de la semana (qué parte de las piezas comparte texto y de dónde sale) y la tabla de medios, ordenable.
+- **Medio**: su reparto semanal por origen, su evolución y sus casos.
+- **Emisor**: sus notas de la semana y en qué medios salieron, literal o reescrita.
+- **Caso**: los dos textos lado a lado con los pasajes comunes marcados, enlaces a los originales y la medida.
+- **Metodología**: cómo se mide, la precisión de cada método (#9), lo que no se ve y los límites.
+
 ### Cómo se sabe que funciona
+
+#### Listón para publicar (escrito el 2026-11-14, antes de H3)
+
+Antes de abrir la web, Claude revisa 100 casos al azar de los que la web enseña. Lo marcado como
+copia literal tiene que acertar en el 95 % o más, y lo marcado como reescrita probable en el 75 %
+o más. Si no llega, ese tipo de caso no se publica hasta corregir el método.
 
 #### Prerregistro de la muestra (escrito el 2026-10-26, antes de ver resultados)
 
@@ -159,7 +186,27 @@ Sin límite de tiempo mientras el proyecto demuestre que mide algo real. Gratis:
 
 ### Principios
 
+- Nada se publica con un método sin precisión medida; la copia literal es prueba y la reescrita, «probable».
+- Se enseña, no se juzga: cifras y textos, sin adjetivos sobre los medios.
+- Las cifras son mínimos: se dice siempre qué fuentes faltan.
+- Gratis y sin saltarse protecciones (D2, D12).
+- Del texto ajeno, solo los fragmentos que hacen de prueba y el enlace al original; nunca el artículo entero ni el texto de pago.
+
 ### Arquitectura
+
+```mermaid
+flowchart LR
+  M[Medios y emisores<br>RSS, sitemaps, portadas, correo] --> R[recolector<br>NAS, cada 30 min]
+  R --> DB[(PostgreSQL<br>piezas)]
+  R --> H[HTML zstd<br>en disco]
+  DB --> A[analizar + exportar<br>NAS, una vez al día]
+  A --> J[JSON de la semana<br>al repo]
+  J --> W[web Astro<br>Cloudflare Pages]
+```
+
+- El recolector y la base ya corren en el NAS (Docker Compose).
+- `exportar` (nuevo en H1) calcula las coincidencias de los últimos 7 días y escribe un JSON por semana, medio, emisor y caso, con solo los fragmentos de prueba.
+- La web es estática (D11): se construye con cada JSON nuevo; no hay backend expuesto.
 
 ### Datos
 
@@ -238,9 +285,22 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 
 ### Despliegue y operación
 
+- **NAS**: `./deploy.sh` sube y levanta `churnalismo` y `churnalismo-db`; las claves solo en el `.env` del NAS.
+- **Exportación diaria**: dentro del bucle, una vez al día; empuja el JSON al repo y Cloudflare Pages construye.
+- **Copias**: `pg_dump` semanal a otra carpeta del NAS; el HTML crudo ya está en disco.
+- **Avisos**: solo si el recolector pasa 6 h sin guardar nada o la exportación falla; callado si no hay nada.
+
 ### Seguridad y datos personales
 
+- Datos personales: las firmas de los periodistas se guardan (vienen en la pieza) pero no se publican.
+- El buzón de notas es un Gmail sin importancia; su clave de aplicación vive solo en el `.env` del NAS.
+- La web es estática: no hay nada que atacar más allá del hosting.
+
 ### QA
+
+Nivel: activo (`AGENTS.md`). Se testea la lógica que decide qué es copia y de dónde sale
+(`comparar`, `analizar`, `fechas`, `correo`, `descubrir`) y, desde H1, `exportar` contra una base
+de prueba. La precisión de los métodos se mide aparte, con parejas etiquetadas (`experimentos/`).
 
 ## 4. Qué harás
 
@@ -248,13 +308,24 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 
 | Hito | Qué trae | Hecho cuando |
 |---|---|---|
-| H1 | Un esqueleto que cruza todas las piezas | |
+| H0 | Recolector, muestra y métodos medidos (#1 a #9) | Hecho el 2026-11-14 |
+| H1 | Esqueleto: `exportar` + web Astro con portada y página de medio en Cloudflare Pages, sin indexar | La URL enseña la semana de muestra con las mismas cifras que `analizar` |
+| H2 | Casos lado a lado, emisores, metodología y regeneración diaria | Cada cifra de la portada lleva a sus casos y la web se actualiza sola un día entero sin tocarla |
+| H3 | Apertura pública | Pasa el listón para publicar (100 casos revisados) y la web se indexa |
 
 ### Riesgos
 
 | Riesgo | Gravedad | Si pasa | Qué se hace | Estado |
 |---|---|---|---|---|
-| | alta, media o baja | | prueba, decisión o aceptarlo | abierto, probado, decidido o aceptado |
+| Se publica un falso positivo que señala a un medio | alta | Desmentido y pérdida de crédito | Solo métodos medidos; reescrita como «probable»; listón de 100 casos antes de H3 | decidido |
+| El lector toma «texto compartido» por «copia» | alta | Se lee como acusación | D15: sin ranking de copia; la metodología lo explica en cada página | decidido |
+| Reclamación por enseñar texto ajeno | media | Retirar casos | Solo fragmentos de prueba y enlace; nada de pago | decidido |
+| El origen «sin identificar» es casi la mitad | media | La cifra explica poco | Identificar más: clientes de Colpisa, firmas de EFE, más emisores | abierto |
+| Un medio bloquea al recolector | media | Hueco en su serie | D12; la semana sale como «sin datos» | aceptado |
+| Se pierde la base | media | Se pierde el histórico | `pg_dump` semanal | abierto |
+| Cloudflare Pages pide tarjeta | baja | Buscar otro hosting gratis | Comprobar antes de H1 | abierto |
+| El NAS se llena | baja | Para la recogida | ~270 GB al año sobre 5,4 TB libres | aceptado |
+| Se abandona por mantenimiento, como el británico | media | Muere | Extracción genérica, sin un extractor por medio | aceptado |
 
 ### Preguntas abiertas
 
@@ -262,7 +333,10 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 - [x] ¿Cuánto tiempo le das? → sin límite si el proyecto merece la pena; máquinas: rastreo en el NAS, web en Cloudflare Pages (2026-10-26).
 - [x] **Bloquea** (hecho el 2026-11-08: 12,1 %, sigue como está): rehacer la muestra una semana con notas del mismo periodo (ministerios, comunidades, partidos y salas de prensa del IBEX) y aplicar el listón del prerregistro. La contraprueba de Telefónica (2026-10-26) indica que el objeto se mantiene: notas, no teletipos. La semana va del 2026-10-30 al 2026-11-06: hasta el 30 no había notas y el recolector se reiniciaba en bucle (issues #2 y #3).
 - [x] ¿Prensa Ibérica y El Economista? → Prensa Ibérica entra con D12. El Economista queda fuera: su Akamai rechaza también a un navegador por curl y no está en Wayback; entrar exigiría saltarse la protección (2026-10-26).
-- [ ] ¿Se lee el texto de pago que viene en el HTML o se deja fuera?
+- [x] ¿Se lee el texto de pago que viene en el HTML o se deja fuera? → se usa para medir, pero nunca se enseña en la web (2026-11-14).
 - [ ] ¿PRISA? El País, Cadena SER, Cinco Días y HuffPost dan 403 en la mayoría de pasadas. Hasta el 2026-10-30 el recolector se caía y volvía a arrancar cada ~20 s (issue #3), y las de PRISA, que son las primeras de la lista, se llevaban una petición a la portada en cada arranque. Hay que ver si con el ritmo normal (una pasada cada 30 min) vuelven a abrir. Si no, por D12 quedan fuera.
 
 ### Escaparate
+
+La propia web cuando pase H3. En el repo, un README con un caso lado a lado en imagen y las cifras
+de la metodología. Una entrada sobria en su web con lo medido y cómo, sin superlativos.
