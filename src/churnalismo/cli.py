@@ -120,13 +120,8 @@ def _informe(r: analizar.Resultado, ejemplos: int) -> None:
         print(linea(c))
 
     o = analizar.origenes(r)
-    print("\nde dónde sale (#8; piezas por medio, una pieza puede estar en varias columnas):")
-    print(f"{'fuente':22} {'notas':>6} {'agencia':>7} {'común':>6} {'copia':>6} {'copiado':>7} {'sin dir.':>8}")
-    fuentes = set(o.de_notas) | set(o.agencia) | set(o.comun) | set(o.copia) | set(o.copiada) | set(o.sin_direccion)
-    for f in sorted(fuentes, key=lambda f: -(o.copia[f] + o.de_notas[f])):
-        print(f"{f:22} {o.de_notas[f]:>6} {o.agencia[f]:>7} {o.comun[f]:>6} {o.copia[f]:>6} {o.copiada[f]:>7} "
-              f"{o.sin_direccion[f]:>8}")
-    print("\ncopias con dirección (origen → copia, minutos después):")
-    for origen, copia in sorted(o.dirigidas, key=lambda p: p[1].publicada - p[0].publicada)[:ejemplos]:
-        minutos = int((copia.publicada - origen.publicada).total_seconds() // 60)
-        print(f"  {origen.fuente} → {copia.fuente} (+{minutos} min)  |  {(copia.titulo or '')[:70]}")
+    print("\nde dónde sale (#8; piezas por medio): de una nota recogida, compartido de agencia,")
+    print("compartido con otro grupo sin origen identificado (entre medios no se da dirección):")
+    print(f"{'fuente':22} {'notas':>6} {'agencia':>7} {'común':>6}")
+    for f in sorted(set(o.de_notas) | set(o.agencia) | set(o.comun), key=lambda f: -(o.de_notas[f] + o.comun[f])):
+        print(f"{f:22} {o.de_notas[f]:>6} {o.agencia[f]:>7} {o.comun[f]:>6}")

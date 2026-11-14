@@ -71,59 +71,42 @@ def test_el_liston_del_prerregistro():
     assert decision(2.9).startswith("se replantea")
 
 
-# #8: quién copia a quién entre medios.
-from datetime import datetime, timedelta, timezone  # noqa: E402
-
+# #8: de dónde sale el texto compartido entre medios.
 from churnalismo.analizar import firma_agencia, origenes  # noqa: E402
 
-T0 = datetime(2026, 11, 3, 10, 0, tzinfo=timezone.utc)
 
-
-def con_hora(d, minutos):
-    d.publicada = None if minutos is None else T0 + timedelta(minutes=minutos)
-    return d
-
-
-def test_entre_dos_medios_copia_el_que_publica_despues():
+def test_entre_medios_no_hay_copia_sino_origen_comun():
     comun = frase("texto", 150)
-    docs = [con_hora(pieza(1, "abc", "Vocento", comun), 90), con_hora(pieza(2, "elmundo", "Unidad", comun), 0)]
+    docs = [pieza(1, "abc", "Vocento", comun), pieza(2, "elmundo", "Unidad", comun)]
     o = origenes(analizar(docs))
-    assert o.copia == {"abc": 1} and o.copiada == {"elmundo": 1} and not o.sin_direccion
-
-
-def test_sin_hora_o_con_menos_de_media_hora_no_hay_direccion():
-    comun = frase("texto", 150)
-    cerca = [con_hora(pieza(1, "abc", "Vocento", comun), 20), con_hora(pieza(2, "elmundo", "Unidad", comun), 0)]
-    sin = [con_hora(pieza(1, "abc", "Vocento", comun), None), con_hora(pieza(2, "elmundo", "Unidad", comun), 0)]
-    for docs in (cerca, sin):
-        o = origenes(analizar(docs))
-        assert not o.copia and o.sin_direccion == {"abc": 1, "elmundo": 1}
-
-
-def test_el_mismo_texto_en_tres_grupos_es_origen_comun():
-    comun = frase("texto", 150)
-    docs = [con_hora(pieza(i, f"m{i}", f"g{i}", comun), 60 * i) for i in range(3)]
-    o = origenes(analizar(docs))
-    assert not o.copia and not o.sin_direccion and sum(o.comun.values()) == 3
+    assert o.comun == {"abc": 1, "elmundo": 1} and not o.agencia
 
 
 def test_con_la_agencia_o_su_firma_el_origen_es_la_agencia():
     comun = frase("texto", 150)
-    con_ep = [con_hora(pieza(1, "abc", "Vocento", comun), 90), con_hora(pieza(2, "europapress", "Europa Press", comun), 0)]
-    o = origenes(analizar(con_ep))
-    assert o.agencia == {"abc": 1} and not o.copia
-    firmada = [con_hora(pieza(1, "abc", "Vocento", "MADRID, 3 (EFE) " + comun), 90),
-               con_hora(pieza(2, "elmundo", "Unidad", comun), 0)]
-    o = origenes(analizar(firmada))
-    assert o.agencia == {"abc": 1, "elmundo": 1} and not o.copia
+    o = origenes(analizar([pieza(1, "abc", "Vocento", comun), pieza(2, "europapress", "Europa Press", comun)]))
+    assert o.agencia == {"abc": 1} and not o.comun
+    o = origenes(analizar([pieza(1, "abc", "Vocento", "MADRID, 3 (EFE) " + comun), pieza(2, "elmundo", "Unidad", comun)]))
+    assert o.agencia == {"abc": 1, "elmundo": 1} and not o.comun
 
 
-def test_una_pieza_cuenta_una_vez_aunque_la_sindique_su_grupo():
+def test_vocento_y_un_cliente_de_colpisa_es_agencia_aunque_no_firme():
     comun = frase("texto", 150)
-    docs = [con_hora(pieza(1, "elmundo", "Unidad", comun), 0),
-            con_hora(pieza(2, "abc", "Vocento", comun), 90), con_hora(pieza(3, "elcorreo", "Vocento", comun), 95)]
+    o = origenes(analizar([pieza(1, "elcorreo", "Vocento", comun), pieza(2, "heraldo", "Henneo", comun)]))
+    assert o.agencia == {"elcorreo": 1, "heraldo": 1} and not o.comun
+
+
+def test_un_componente_con_agencia_es_todo_de_agencia():
+    a, b = frase("a", 150), frase("b", 150)
+    docs = [pieza(1, "europapress", "Europa Press", a), pieza(2, "abc", "Vocento", a + " " + b),
+            pieza(3, "elmundo", "Unidad", b)]
     o = origenes(analizar(docs))
-    assert o.copiada == {"elmundo": 1} and o.copia == {"abc": 1, "elcorreo": 1}
+    assert o.agencia == {"abc": 1, "elmundo": 1} and not o.comun
+
+
+def test_las_piezas_de_notas_se_cuentan_por_medio():
+    o = origenes(analizar([nota(1, NOTA), pieza(2, "abc", "Vocento", NOTA), pieza(3, "abc", "Vocento", NOTA)]))
+    assert o.de_notas["abc"] == 2
 
 
 def test_la_firma_de_agencia_solo_cuenta_al_principio_o_al_final():

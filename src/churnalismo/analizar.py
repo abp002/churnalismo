@@ -10,7 +10,7 @@ import zlib
 from array import array
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from .comparar import TAM, shingles
 
@@ -113,35 +113,40 @@ def analizar(docs: list[Doc]) -> Resultado:
     return r
 
 
-# #8: quién copia a quién entre medios.
-# La hora de publicación que ponen los medios no es exacta al minuto (actualizaciones, zonas mal
-# puestas); por debajo de este margen no se da dirección.
-MARGEN = timedelta(minutes=30)
-# Firma de agencia al principio o al final del texto: el origen es la agencia, no el otro medio.
+# #8: de dónde sale el texto compartido entre medios.
+# Revisadas 60 parejas a las que la hora de publicación daba dirección (2026-11-14), ninguna era
+# copia de un medio a otro: 42 venían de agencia (sobre todo Colpisa) y 16 de una nota o
+# comunicado. Entre medios no se da dirección; solo se separa lo que es de agencia.
+# Firma de agencia al principio o al final del texto.
 _FIRMA_AGENCIA = re.compile(r"\b(EFE|Europa Press|Servimedia|Colpisa|Agencias)\b")
+# Colpisa es la agencia de Vocento y sirve a diarios de otros grupos: el mismo texto en Vocento
+# y en uno de ellos es de agencia aunque no lleve firma.
+COLPISA = ("Vocento", {"Corporación Voz de Galicia", "Henneo", "Grupo La Información"})
 
 
 def firma_agencia(texto: str) -> bool:
     return bool(_FIRMA_AGENCIA.search(texto[:300]) or _FIRMA_AGENCIA.search(texto[-300:]))
 
 
+def _de_agencia(ds: list[Doc]) -> bool:
+    grupos = {d.grupo for d in ds}
+    return (bool(grupos & AGENCIAS) or any(firma_agencia(d.texto) for d in ds)
+            or (COLPISA[0] in grupos and bool(grupos & COLPISA[1])))
+
+
 @dataclass
 class Origenes:
-    copia: Counter = field(default_factory=Counter)  # fuente: piezas publicadas después de otro medio
-    copiada: Counter = field(default_factory=Counter)  # fuente: piezas suyas que otro publicó después
-    sin_direccion: Counter = field(default_factory=Counter)  # fuente: parejas sin hora fiable
-    comun: Counter = field(default_factory=Counter)  # fuente: piezas en un texto de 3 o más grupos
-    agencia: Counter = field(default_factory=Counter)  # fuente: piezas con origen en una agencia
-    de_notas: Counter = field(default_factory=Counter)  # fuente: piezas que salen de una nota
-    dirigidas: list[tuple[Doc, Doc]] = field(default_factory=list)  # (origen, copia)
+    de_notas: Counter = field(default_factory=Counter)  # fuente: piezas que salen de una nota recogida
+    agencia: Counter = field(default_factory=Counter)  # fuente: piezas compartidas de origen agencia
+    comun: Counter = field(default_factory=Counter)  # fuente: piezas compartidas de origen sin identificar
 
 
 def origenes(r: Resultado) -> Origenes:
-    """Separa las coincidencias entre medios en: con dirección (dos grupos y una hora clara),
-    sin dirección, origen común (el mismo texto en 3 o más grupos) y agencia (está la agencia o
-    su firma). Con las notas siempre hay dirección: la nota es el origen."""
+    """Por medio: piezas que salen de una nota (con dirección: la nota es el origen) y piezas que
+    comparten texto con otro grupo, separadas en agencia y origen sin identificar. Las parejas
+    se agrupan en componentes: si una pieza del componente es de agencia, lo es todo él."""
     o = Origenes()
-    for pid, fuente in {c.b.id: c.b.fuente for c in r.con_notas}.items():
+    for fuente in {c.b.id: c.b.fuente for c in r.con_notas}.values():
         o.de_notas[fuente] += 1
 
     padre: dict[int, int] = {}
@@ -160,33 +165,9 @@ def origenes(r: Resultado) -> Origenes:
     componentes: dict[int, list[Doc]] = defaultdict(list)
     for i, d in docs.items():
         componentes[raiz(i)].append(d)
-    tipo = {}
-    for k, ds in componentes.items():
-        if any(d.grupo in AGENCIAS or firma_agencia(d.texto) for d in ds):
-            tipo[k] = "agencia"
-        elif len({d.grupo for d in ds}) >= 3:
-            tipo[k] = "comun"
-        else:
-            tipo[k] = "pareja"
-        if tipo[k] != "pareja":
-            for d in ds:
-                if d.grupo not in AGENCIAS:
-                    getattr(o, tipo[k])[d.fuente] += 1
-
-    copias, copiadas, sin = set(), set(), set()
-    for c in r.entre_medios:
-        if tipo[raiz(c.a.id)] != "pareja":
-            continue
-        a, b = c.a, c.b
-        if a.publicada and b.publicada and abs(a.publicada - b.publicada) >= MARGEN:
-            origen, copia = (a, b) if a.publicada < b.publicada else (b, a)
-            copias.add(copia.id)
-            copiadas.add(origen.id)
-            o.dirigidas.append((origen, copia))
-        else:
-            sin |= {a.id, b.id}
-    # Una pieza cuenta una vez aunque coincida con varias del otro grupo (su sindicación).
-    for conjunto, contador in ((copias, o.copia), (copiadas, o.copiada), (sin - copias - copiadas, o.sin_direccion)):
-        for i in conjunto:
-            contador[docs[i].fuente] += 1
+    for ds in componentes.values():
+        contador = o.agencia if _de_agencia(ds) else o.comun
+        for d in ds:
+            if d.grupo not in AGENCIAS:
+                contador[d.fuente] += 1
     return o
