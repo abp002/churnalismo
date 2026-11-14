@@ -83,7 +83,7 @@ def nota_de_correo(msg: EmailMessage, emisores: list[Fuente]) -> dict:
     texto = _texto(msg)
     p = {"url": f"correo:{msgid}", "fuente": f.id if f else f"correo:{dominio}", "clase": "nota",
          "grupo": f.grupo if f else "correo", "titulo": asunto, "autor": parseaddr(msg.get("From", ""))[0] or None,
-         "fecha_pub": fecha, "http": None, "palabras": len(texto.split()), "texto": None, "html": None, "error": None}
+         "fecha_pub": fecha, "publicada": None, "http": None, "palabras": len(texto.split()), "texto": None, "html": None, "error": None}
     if f is None:
         # #7: el buzón también recibe publicidad y avisos de cuentas. De un remitente no declarado
         # solo queda el dominio, para ver en `estado` qué sala de prensa falta en emisores.yaml.

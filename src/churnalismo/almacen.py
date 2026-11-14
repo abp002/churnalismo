@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS piezas (
 );
 CREATE INDEX IF NOT EXISTS piezas_fuente_recogida ON piezas (fuente, recogida);
 CREATE INDEX IF NOT EXISTS piezas_clase_recogida ON piezas (clase, recogida);
+-- #8: hora de publicación sacada del HTML (fecha_pub de trafilatura solo trae el día).
+ALTER TABLE piezas ADD COLUMN IF NOT EXISTS publicada timestamptz;
 
 CREATE TABLE IF NOT EXISTS pasadas (
     id           bigserial PRIMARY KEY,
@@ -66,11 +68,11 @@ def pendientes(con: psycopg.Connection, urls: list[str]) -> list[str]:
 def guardar(con: psycopg.Connection, p: dict) -> None:
     con.execute(
         """
-        INSERT INTO piezas (url, fuente, clase, grupo, titulo, autor, fecha_pub, http, palabras, texto, html, error)
-        VALUES (%(url)s, %(fuente)s, %(clase)s, %(grupo)s, %(titulo)s, %(autor)s, %(fecha_pub)s,
+        INSERT INTO piezas (url, fuente, clase, grupo, titulo, autor, fecha_pub, publicada, http, palabras, texto, html, error)
+        VALUES (%(url)s, %(fuente)s, %(clase)s, %(grupo)s, %(titulo)s, %(autor)s, %(fecha_pub)s, %(publicada)s,
                 %(http)s, %(palabras)s, %(texto)s, %(html)s, %(error)s)
         ON CONFLICT (url) DO UPDATE SET
-            titulo = EXCLUDED.titulo, autor = EXCLUDED.autor, fecha_pub = EXCLUDED.fecha_pub,
+            titulo = EXCLUDED.titulo, autor = EXCLUDED.autor, fecha_pub = EXCLUDED.fecha_pub, publicada = EXCLUDED.publicada,
             http = EXCLUDED.http, palabras = EXCLUDED.palabras, texto = EXCLUDED.texto,
             html = EXCLUDED.html, error = EXCLUDED.error, recogida = now(),
             intentos = piezas.intentos + 1
@@ -107,14 +109,30 @@ def muestra(con: psycopg.Connection, desde: str, hasta: str, margen_notas: int =
     return con.execute(
         """
         WITH p AS (
-            SELECT id, fuente, grupo, clase, titulo, texto,
+            SELECT id, fuente, grupo, clase, titulo, texto, nullif(publicada, 'epoch') AS publicada,
                    coalesce(left(fecha_pub, 10), recogida::date::text) AS dia
             FROM piezas WHERE texto IS NOT NULL
         )
-        SELECT id, fuente, grupo, clase, titulo, texto FROM p
+        SELECT id, fuente, grupo, clase, titulo, texto, publicada FROM p
         WHERE dia <= %(hasta)s
           AND dia >= CASE WHEN clase = 'nota' THEN %(desde_notas)s ELSE %(desde)s END
         """,
         {"desde": desde, "hasta": hasta,
          "desde_notas": (date.fromisoformat(desde) - timedelta(days=margen_notas)).isoformat()},
     ).fetchall()
+
+
+def sin_hora(con: psycopg.Connection, desde: str, limite: int = 5000) -> list[tuple]:
+    """Piezas con HTML guardado y sin hora de publicación (para rellenarla, #8)."""
+    return con.execute(
+        "SELECT id, html, recogida FROM piezas WHERE html IS NOT NULL AND publicada IS NULL"
+        " AND clase = 'medio' AND recogida >= %s ORDER BY id LIMIT %s",
+        (desde, limite),
+    ).fetchall()
+
+
+def poner_hora(con: psycopg.Connection, horas: list[tuple]) -> None:
+    """horas: (id, publicada o None). Sin hora se marca con la época para no volver a leerla."""
+    with con.cursor() as cur:
+        cur.executemany("UPDATE piezas SET publicada = coalesce(%s::timestamptz, 'epoch'::timestamptz) WHERE id = %s",
+                        [(h, i) for i, h in horas])

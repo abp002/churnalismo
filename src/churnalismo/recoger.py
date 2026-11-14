@@ -19,7 +19,7 @@ import httpx
 import trafilatura
 import zstandard
 
-from . import almacen, descubrir
+from . import almacen, descubrir, fechas
 from .config import Fuente
 
 log = logging.getLogger("churnalismo")
@@ -119,7 +119,8 @@ def _guardar_html(dir_datos: Path, url: str, contenido: bytes) -> str:
 
 def bajar(f: Fuente, url: str, dir_datos: Path) -> dict:
     p = {"url": url, "fuente": f.id, "clase": f.clase, "grupo": f.grupo, "titulo": None, "autor": None,
-         "fecha_pub": None, "http": None, "palabras": None, "texto": None, "html": None, "error": None}
+         "fecha_pub": None, "publicada": None, "http": None, "palabras": None, "texto": None, "html": None,
+         "error": None}
     if not permitido(url):
         p["error"] = "robots.txt"
         return p
@@ -136,6 +137,7 @@ def bajar(f: Fuente, url: str, dir_datos: Path) -> dict:
         p["error"] = f"no es html: {r.headers['content-type'][:80]}"
         return p
     p["html"] = _guardar_html(dir_datos, url, r.content)
+    p["publicada"] = fechas.plausible(fechas.publicada(r.text), datetime.now(timezone.utc))
     try:
         meta = trafilatura.extract(r.text, output_format="json", with_metadata=True, url=url)
         datos = json.loads(meta) if meta else {}

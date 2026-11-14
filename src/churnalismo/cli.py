@@ -1,4 +1,4 @@
-"""churnalismo init | recoger | bucle [--cada SEG] | estado | analizar --desde --hasta"""
+"""churnalismo init | recoger | bucle [--cada SEG] | estado | analizar --desde --hasta | fechar --desde"""
 
 import argparse
 import logging
@@ -23,6 +23,8 @@ def main() -> None:
     an.add_argument("--desde", required=True, help="AAAA-MM-DD")
     an.add_argument("--hasta", required=True, help="AAAA-MM-DD, incluido")
     an.add_argument("--ejemplos", type=int, default=15)
+    fe = sub.add_parser("fechar", help="rellena la hora de publicación desde el HTML guardado (#8)")
+    fe.add_argument("--desde", required=True, help="AAAA-MM-DD, por fecha de recogida")
     a = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -50,6 +52,8 @@ def main() -> None:
         with almacen.conectar() as con:
             docs = [analizar.Doc(*fila) for fila in almacen.muestra(con, a.desde, a.hasta)]
         _informe(analizar.analizar(docs), a.ejemplos)
+    elif a.orden == "fechar":
+        _fechar(a.desde)
     elif a.orden == "estado":
         with almacen.conectar() as con:
             filas = almacen.estado(con)
@@ -59,6 +63,31 @@ def main() -> None:
         sin_piezas = {f.id for f in fuentes} - {fila[0] for fila in filas}
         if sin_piezas:
             print("\nsin ninguna pieza:", ", ".join(sorted(sin_piezas)))
+
+
+def _fechar(desde: str) -> None:
+    import zstandard
+
+    from . import fechas
+
+    base = Path(os.environ.get("CHURN_DATOS", "data")) / "html"
+    dz = zstandard.ZstdDecompressor()
+    total = con_hora = 0
+    with almacen.conectar() as con:
+        almacen.crear_esquema(con)
+        while filas := almacen.sin_hora(con, desde):
+            horas = []
+            for id_, rel, recogida in filas:
+                try:
+                    crudo = dz.decompressobj().decompress((base / rel).read_bytes())
+                    h = fechas.plausible(fechas.publicada(crudo.decode("utf-8", "replace")), recogida)
+                except (OSError, zstandard.ZstdError):
+                    h = None
+                horas.append((id_, h))
+            almacen.poner_hora(con, horas)
+            total += len(horas)
+            con_hora += sum(h is not None for _, h in horas)
+            logging.info("fechar: %d piezas, %d con hora", total, con_hora)
 
 
 def _informe(r: analizar.Resultado, ejemplos: int) -> None:
@@ -89,3 +118,15 @@ def _informe(r: analizar.Resultado, ejemplos: int) -> None:
     print("\nentre medios de distinto grupo:")
     for c in sorted(r.entre_medios, key=lambda c: -c.compartidos)[:ejemplos]:
         print(linea(c))
+
+    o = analizar.origenes(r)
+    print("\nde dónde sale (#8; piezas por medio, una pieza puede estar en varias columnas):")
+    print(f"{'fuente':22} {'notas':>6} {'agencia':>7} {'común':>6} {'copia':>6} {'copiado':>7} {'sin dir.':>8}")
+    fuentes = set(o.de_notas) | set(o.agencia) | set(o.comun) | set(o.copia) | set(o.copiada) | set(o.sin_direccion)
+    for f in sorted(fuentes, key=lambda f: -(o.copia[f] + o.de_notas[f])):
+        print(f"{f:22} {o.de_notas[f]:>6} {o.agencia[f]:>7} {o.comun[f]:>6} {o.copia[f]:>6} {o.copiada[f]:>7} "
+              f"{o.sin_direccion[f]:>8}")
+    print("\ncopias con dirección (origen → copia, minutos después):")
+    for origen, copia in sorted(o.dirigidas, key=lambda p: p[1].publicada - p[0].publicada)[:ejemplos]:
+        minutos = int((copia.publicada - origen.publicada).total_seconds() // 60)
+        print(f"  {origen.fuente} → {copia.fuente} (+{minutos} min)  |  {(copia.titulo or '')[:70]}")
