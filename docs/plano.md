@@ -45,9 +45,11 @@ apartados:            # vacío | borrador | cerrado | no aplica, en el orden de 
 
 Un observatorio que recoge a diario las noticias de todos los medios españoles que se puedan
 leer gratis y las notas de prensa de Gobierno, administraciones, partidos y empresas, y señala
-qué noticias son una nota copiada: literal (demostrable párrafo a párrafo) o reescrita
-(probable, con las pruebas). Agrupa también textos casi idénticos entre medios aunque no se
-tenga la nota, para destapar el origen común. Lo distingue de lo que existe que cubre España,
+cuánto texto comparten los medios españoles y de dónde sale: agrupa los textos casi idénticos
+entre medios para destapar el origen común (agencia, acuerdo de contenidos, nota de prensa) y,
+cuando la nota se tiene, señala la copia literal (demostrable párrafo a párrafo) o reescrita
+(probable, con las pruebas). Desde el 2026-11-14 (D14) el foco es el texto compartido entre
+medios; las notas son la parte con dirección clara, no el producto entero. Lo distingue de lo que existe que cubre España,
 todos los medios y no solo dos, y que funciona de forma continua y no como estudio puntual.
 
 ### Problema y para quién
@@ -229,6 +231,7 @@ Como particular no aplica la excepción de investigación (art. 67.1).
 | D11 | Web pública estática generada a diario (Astro) a partir de la base | Gratis de servir, sin backend expuesto que mantener ni atacar; el ranking cambia una vez al día | Web con backend en vivo en la v1 (el buscador «pega una nota» llega después) | 2026-10-26 |
 | D12 | El recolector se identifica (`churnalismo/0.1` y correo en el user-agent y en `From`) y respeta robots.txt; el user-agent empieza como el de un navegador | Prensa Ibérica filtra todo user-agent que no empiece así aunque su robots.txt permite leer y no hay reserva TDM; así entra sin dejar de decir quién es | Un user-agent solo de robot (deja fuera 5 diarios); hacerse pasar por navegador sin identificarse; saltarse protecciones antibots | 2026-10-26 |
 | D13 | Pieza de una nota si contención literal ≥ 0,5 (copia) o TF-IDF de palabras y bigramas ≥ 0,4 con la nota, en la ventana de 0 a 3 días (reescrita probable) | Sobre 205 parejas etiquetadas: 80 % de precisión y 80 % de cobertura, frente al 33 % de cobertura de la literal sola; barato y sin PC | Embeddings bge-m3 (no mejoran), juez qwen3:8b (49 % de precisión), bajar la literal a 0,2 (64 % de cobertura) | 2026-11-14 |
+| D14 | El foco pasa a ser el texto compartido entre medios y su origen; las notas quedan como la parte con dirección clara. El recolector sigue | Las piezas que salen de una nota recogida son el 1,0 % (#9), poco para un ranking de «quién copia notas»; el texto compartido entre medios es el 12 % | Seguir solo con las notas; aparcar el proyecto | 2026-11-14 |
 | D5 | La medición de textos con IA, después de la v1 | Primero lo demostrable; la IA solo se mide como tendencia agregada | Meterla en la v1 | 2026-10-26 |
 
 ### Despliegue y operación
