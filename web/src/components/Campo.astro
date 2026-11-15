@@ -1,0 +1,66 @@
+---
+// La pieza de portada: mil puntos, uno por cada parte igual de las noticias leídas; se encienden
+// los que son texto compartido, del color de su origen. Los botones dejan ver un origen cada vez.
+import { ORIGENES, campo, n, pct } from "../lib/datos";
+const { origen, implicadas, total } = Astro.props;
+const puntos = campo(origen, implicadas, total);
+let orden = 0;
+const porPunto = Math.round(total / 1000);
+---
+<div class="campo" data-filtro="todo">
+  <div class="selector" role="group" aria-label="Qué origen se ve">
+    <button aria-pressed="true" data-origen="todo" data-cifra={n(implicadas)}
+      data-que={`noticias con texto compartido, el ${pct(implicadas, total)} %`}>Todo</button>
+    {ORIGENES.map((o) => (
+      <button aria-pressed="false" data-origen={o.clave} data-cifra={n(origen[o.clave])} data-que={o.que}>
+        <i class={`muestra ${o.clave}`} />{o.corto}
+      </button>
+    ))}
+    <span class="raya" />
+  </div>
+  <p class="cuenta" aria-live="polite"><b data-cuenta={implicadas}>{n(implicadas)}</b> <span>noticias con texto compartido, el {pct(implicadas, total)}&nbsp;%</span></p>
+  <div class="puntos" role="img" aria-label={`De cada mil noticias, ${puntos.filter(Boolean).length} son texto compartido.`}>
+    {puntos.map((p) => p
+      ? <i class={p} style={`--i:${orden++}`} />
+      : <i />)}
+  </div>
+  <p class="pie-campo">{porPunto >= 2 ? `Cada punto son unas ${n(porPunto)} noticias.` : "Cada punto es una de cada mil noticias."} Encendidos, los que llevan el mismo texto que otro medio.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".campo").forEach((campo) => {
+    const botones = [...campo.querySelectorAll<HTMLButtonElement>(".selector button")];
+    const raya = campo.querySelector<HTMLElement>(".raya")!;
+    const cifra = campo.querySelector<HTMLElement>(".cuenta b")!;
+    const que = campo.querySelector<HTMLElement>(".cuenta span")!;
+    const mover = (b: HTMLElement) => {
+      raya.style.width = b.offsetWidth + "px";
+      raya.style.transform = `translateX(${b.offsetLeft}px)`;
+    };
+    const contar = (hasta: number) => {
+      const desde = Number(cifra.dataset.ahora ?? 0), t0 = performance.now(), dura = 700;
+      const fmt = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { cifra.textContent = fmt.format(hasta); cifra.dataset.ahora = String(hasta); return; }
+      const paso = (t: number) => {
+        const k = Math.min(1, (t - t0) / dura), e = 1 - Math.pow(1 - k, 3);
+        const v = Math.round(desde + (hasta - desde) * e);
+        cifra.textContent = fmt.format(v);
+        cifra.dataset.ahora = String(v);
+        if (k < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    };
+    botones.forEach((b) => b.addEventListener("click", () => {
+      botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      campo.dataset.filtro = b.dataset.origen!;
+      mover(b);
+      contar(Number(b.dataset.cifra!.replace(/\./g, "")));
+      que.textContent = b.dataset.que!;
+    }));
+    const activo = () => botones.find((b) => b.getAttribute("aria-pressed") === "true")!;
+    mover(activo());
+    addEventListener("resize", () => mover(activo()));
+    document.fonts?.ready.then(() => mover(activo()));
+    contar(Number(cifra.dataset.cuenta));
+  });
+</script>

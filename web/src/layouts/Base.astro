@@ -1,36 +1,35 @@
 ---
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
-import "@fontsource-variable/source-serif-4";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "../estilos.css";
-import { semana, rango, fecha, TEMAS } from "../lib/datos";
-const { titulo, descripcion, tema } = Astro.props;
+import { semana, rango, fecha } from "../lib/datos";
+const { titulo, descripcion, enlaces = [] } = Astro.props;
 ---
 <!doctype html>
-<html lang="es" data-tema={tema}>
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
+    <noscript><style>.entra, .entra * { opacity: 1 !important; transform: none !important; } .barra, .raya { width: var(--ancho) !important; }</style></noscript>
   </head>
   <body>
-    <header class="cabecera">
-      <a class="marca" href={`/${tema}/`}>churnalismo</a>
-      <nav aria-label="Versiones de diseño">
-        {TEMAS.map((t) => <a href={`/${t.id}/`} aria-current={t.id === tema ? "page" : undefined}>{t.nombre}</a>)}
-      </nav>
+    <header class="arriba">
+      <a class="marca" href="/">churnalismo</a>
+      <nav>{enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}</nav>
     </header>
     <main><slot /></main>
     <footer class="pie">
-      <p>Semana {rango(semana)}. Calculado el {fecha(semana.generado)}. Versión de prueba, sin abrir al público.</p>
+      <p>Semana {rango(semana)} · calculado el {fecha(semana.generado)} · versión de prueba, sin abrir al público</p>
     </footer>
     <div id="globo" role="status" hidden></div>
     <script>
+      // Globo de detalle y aparición de cada bloque al entrar en pantalla.
       const globo = document.getElementById("globo")!;
       document.addEventListener("pointermove", (e) => {
         const marca = (e.target as Element).closest?.("[data-globo]") as HTMLElement | null;
@@ -41,6 +40,10 @@ const { titulo, descripcion, tema } = Astro.props;
         globo.style.left = Math.max(8, Math.min(e.clientX - ancho / 2, innerWidth - ancho - 8)) + "px";
         globo.style.top = e.clientY - globo.offsetHeight - 14 + "px";
       });
+      const ojo = new IntersectionObserver((entradas) => entradas.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("visto"); ojo.unobserve(en.target); }
+      }), { threshold: 0.15 });
+      document.querySelectorAll(".entra").forEach((el) => ojo.observe(el));
     </script>
   </body>
 </html>

@@ -17,16 +17,10 @@ export interface PiezaEjemplo { medio: string; nombre: string; titulo: string; u
 export interface Ejemplo { emisor?: string; titulo?: string; url?: string; grupos: number; piezas: PiezaEjemplo[] }
 export type Origen = "nota" | "agencia" | "sin_identificar";
 
-export const ORIGENES: { clave: Origen; nombre: string }[] = [
-  { clave: "agencia", nombre: "Agencia de noticias" },
-  { clave: "nota", nombre: "Comunicado de prensa" },
-  { clave: "sin_identificar", nombre: "Origen sin identificar" },
-];
-
-export const TEMAS = [
-  { id: "a", nombre: "Claro", pista: "blanco, tipografía de producto, muy limpio" },
-  { id: "b", nombre: "Oscuro", pista: "fondo negro, cifras en monoespaciada" },
-  { id: "c", nombre: "Reportaje", pista: "columna de lectura, titulares con serifa, texto subrayado en color" },
+export const ORIGENES: { clave: Origen; nombre: string; corto: string; que: string }[] = [
+  { clave: "agencia", nombre: "Agencia de noticias", corto: "Agencia", que: "lo escribió EFE, Europa Press o Colpisa y lo publican muchos medios a la vez" },
+  { clave: "nota", nombre: "Comunicado de prensa", corto: "Comunicado", que: "lo escribió un ministerio, un partido o una empresa y sale como noticia" },
+  { clave: "sin_identificar", nombre: "Origen sin identificar", corto: "Sin identificar", que: "está en varios medios y no hemos encontrado quién lo escribió" },
 ];
 
 const ficheros = import.meta.glob<Semana>("../data/semanas/*.json", { eager: true, import: "default" });
@@ -54,12 +48,21 @@ export const unaDeCada = (parte: number, total: number) => {
   return `una de cada ${NUMEROS[k] ?? k}`;
 };
 
-/** Reparte `celdas` casillas entre los orígenes (resto mayor); las demás quedan sin color. */
-export function casillas(s: Semana, celdas = 200): (Origen | null)[] {
-  const exacto = ORIGENES.map((o) => ({ clave: o.clave, v: (celdas * s.origen[o.clave]) / s.total }));
-  const cuenta = exacto.map((e) => ({ ...e, n: Math.floor(e.v) }));
-  let faltan = Math.round((celdas * s.implicadas) / s.total) - cuenta.reduce((a, c) => a + c.n, 0);
+/** Un campo de `celdas` puntos: cuántos tocan a cada origen (resto mayor) y en qué sitio cae
+ * cada uno, barajados con una semilla fija para que la página salga igual en cada construcción. */
+export function campo(origen: Record<Origen, number>, implicadas: number, total: number, celdas = 1000): (Origen | null)[] {
+  if (!total) return Array(celdas).fill(null);
+  const cuenta = ORIGENES.map((o) => ({ clave: o.clave, v: (celdas * origen[o.clave]) / total, n: 0 }));
+  cuenta.forEach((c) => (c.n = Math.floor(c.v)));
+  let faltan = Math.round((celdas * implicadas) / total) - cuenta.reduce((a, c) => a + c.n, 0);
   for (const c of [...cuenta].sort((x, y) => (y.v - y.n) - (x.v - x.n))) if (faltan-- > 0) c.n++;
-  const salida: (Origen | null)[] = cuenta.flatMap((c) => Array(c.n).fill(c.clave));
-  return [...salida, ...Array(celdas - salida.length).fill(null)];
+  const puntos: (Origen | null)[] = cuenta.flatMap((c) => Array(c.n).fill(c.clave));
+  while (puntos.length < celdas) puntos.push(null);
+  let semilla = 20261030;
+  const azar = () => ((semilla = (semilla * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  for (let i = puntos.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [puntos[i], puntos[j]] = [puntos[j], puntos[i]];
+  }
+  return puntos;
 }

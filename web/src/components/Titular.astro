@@ -1,0 +1,12 @@
+---
+// Titular que entra letra a letra. `partes`: trozos de texto; los que llevan `clave` van en cursiva.
+const { partes } = Astro.props;
+let i = 0;
+---
+<h1 aria-label={partes.map((p) => p.texto).join("")}>
+  {partes.map((p) => p.texto.split(/(\s+)/).map((palabra) => /^\s+$/.test(palabra) ? " " : (
+    <span class:list={["p", { clave: p.clave }]} aria-hidden="true">
+      {[...palabra].map((letra) => <span class="l" style={`animation-delay:${(i++ * 0.022).toFixed(3)}s`}>{letra}</span>)}
+    </span>
+  )))}
+</h1>

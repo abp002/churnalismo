@@ -1,0 +1,93 @@
+---
+import Base from "../../layouts/Base.astro";
+import Campo from "../../components/Campo.astro";
+import Titular from "../../components/Titular.astro";
+import { semana as s, MIN_PIEZAS, n, pct, razon, rango } from "../../lib/datos";
+
+export const getStaticPaths = () => s.medios.map((m) => ({ params: { id: m.id }, props: { m } }));
+const { m } = Astro.props;
+const conDatos = s.medios.filter((x) => x.total > 0);
+const ESCALA = Math.ceil(Math.max(...conDatos.map((x) => razon(x.implicadas, x.total))) / 10) * 10;
+const propio = razon(m.implicadas, m.total);
+const puesto = conDatos.filter((x) => razon(x.implicadas, x.total) > propio).length + 1;
+const esMedio = new Set(s.medios.map((x) => x.id));
+const comparte = m.comparte_con.slice(0, 12);
+const maxComparte = Math.max(1, ...comparte.map((c) => c.piezas));
+const x = (v: number) => 8 + (984 * v) / ESCALA;
+const anclaje = propio / ESCALA > 0.8 ? "end" : propio / ESCALA < 0.12 ? "start" : "middle";
+const marcas = Array.from({ length: ESCALA / 10 + 1 }, (_, i) => i * 10);
+---
+<Base titulo={`${m.nombre} · churnalismo`}
+  descripcion={`Qué parte de lo que publica ${m.nombre} es texto compartido con otros medios y de dónde sale.`}
+  enlaces={[{ href: "/#medios", texto: "← Todos los medios" }]}>
+  {m.total === 0 ? (
+    <section class="portada">
+      <div class="panel">
+        <Titular partes={[{ texto: m.nombre, clave: true }, { texto: ": sin datos esta semana" }]} />
+        <p class="entrada">No pudimos leer este medio: bloquea la lectura automática.</p>
+      </div>
+    </section>
+  ) : (
+    <>
+      <section class="portada">
+        <div class="panel">
+          <p class="sobre">{m.nombre}{m.grupo !== m.nombre && ` · ${m.grupo}`}</p>
+          <Titular partes={[{ texto: `${pct(m.implicadas, m.total)} %`, clave: true }, { texto: ` de lo que publica ${m.nombre} está también en otros medios` }]} />
+          <p class="entrada">
+            {n(m.total)} noticias leídas la semana {rango(s)}. La media de los medios es el {pct(s.implicadas, s.total)}&nbsp;%.
+            {m.total < MIN_PIEZAS && " Con tan pocas noticias, el porcentaje es poco fiable."}
+          </p>
+        </div>
+        <Campo origen={{ agencia: m.agencia, nota: m.nota, sin_identificar: m.sin_identificar }} implicadas={m.implicadas} total={m.total} />
+      </section>
+
+      <section class="bloque">
+        <div class="cabeza entra"><h2>El {puesto}.º de {conDatos.length} medios</h2></div>
+        <div class="posicion entra">
+          <svg viewBox="0 0 1000 74" role="img" aria-label={`${m.nombre}: ${pct(m.implicadas, m.total)} %, puesto ${puesto} de ${conDatos.length}.`}>
+            <line x1={x(0)} x2={x(ESCALA)} y1="40" y2="40" class="eje" />
+            {marcas.map((v, i) => (
+              <text x={x(v)} y="66" text-anchor={i === 0 ? "start" : i === marcas.length - 1 ? "end" : "middle"}>{v}&nbsp;%</text>
+            ))}
+            {conDatos.filter((o) => o.id !== m.id).map((o, i) => (
+              <circle cx={x(razon(o.implicadas, o.total))} cy="40" r="6" class="otro" style={`--i:${i}`} data-globo={`${o.nombre}: ${pct(o.implicadas, o.total)} %`} />
+            ))}
+            <circle cx={x(propio)} cy="40" r="9" class="propio" />
+            <text class="propio" x={x(propio)} y="18" text-anchor={anclaje}>{m.nombre}</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="bloque dos">
+        <div>
+          <div class="cabeza entra">
+            <h2>Con quién coincide</h2>
+            <p class="entrada">Noticias de {m.nombre} cuyo texto está también en cada medio. Casi siempre, porque una agencia sirve a los dos.</p>
+          </div>
+          {comparte.length === 0 ? <p class="entrada">Ninguna esta semana.</p> : (
+            <ul class="lista entra">
+              {comparte.map((c, i) => (
+                <li style={`--i:${i}`}>
+                  {esMedio.has(c.id) ? <a href={`/medio/${c.id}/`}>{c.nombre}</a> : <span>{c.nombre} (agencia)</span>}
+                  <span class="pista"><span class="raya" style={`--ancho:${(100 * c.piezas) / maxComparte}%`} /></span>
+                  <span class="valor">{n(c.piezas)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <div class="cabeza entra">
+            <h2>Comunicados</h2>
+            <p class="entrada">Noticias que reproducen al menos la mitad de un comunicado de prensa.</p>
+          </div>
+          {m.emisores.length === 0 ? <p class="entrada">Ninguno de los que recogemos.</p> : (
+            <ul class="lista corta entra">
+              {m.emisores.map((e, i) => <li style={`--i:${i}`}><span>{e.nombre}</span><span class="valor">{n(e.piezas)}</span></li>)}
+            </ul>
+          )}
+        </div>
+      </section>
+    </>
+  )}
+</Base>
