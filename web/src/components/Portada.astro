@@ -1,0 +1,118 @@
+---
+import Ejemplo from "./Ejemplo.astro";
+import { semana as s, ORIGENES, MIN_PIEZAS, n, pct, razon, rango, unaDeCada, casillas } from "../lib/datos";
+const { tema } = Astro.props;
+
+const medios = s.medios.filter((m) => m.total > 0).sort((a, b) => razon(b.implicadas, b.total) - razon(a.implicadas, a.total));
+const sinDatos = s.medios.filter((m) => m.total === 0);
+const ESCALA = Math.ceil(Math.max(...medios.map((m) => razon(m.implicadas, m.total))) / 10) * 10;
+const nMedios = s.medios.length + s.agencias.length;
+const principal = s.ejemplos.agencia[0];
+const parte = (o) => Math.round(razon(s.origen[o], s.implicadas));
+const cuadros = casillas(s);
+const frase = unaDeCada(s.implicadas, s.total);
+---
+<section class="portada">
+  <div class="texto">
+    <p class="antetitulo">Prensa española · semana {rango(s)}</p>
+    <h1><span class="clave">{frase[0].toUpperCase() + frase.slice(1)} noticias</span> es el mismo texto que publica otro medio</h1>
+    <p class="entradilla">
+      Leímos {n(s.total)} noticias de {nMedios} medios españoles durante una semana. En {n(s.implicadas)}{" "}
+      ({pct(s.implicadas, s.total)}&nbsp;%), al menos la mitad del texto era idéntico, palabra por palabra,
+      al de un medio de otra empresa o al de un comunicado de prensa.
+    </p>
+  </div>
+  <figure class="casillas">
+    <div class="rejilla" role="img" aria-label={`De cada 200 noticias, ${cuadros.filter(Boolean).length} son texto compartido.`}>
+      {cuadros.map((c) => <i class={c ?? "propia"} />)}
+    </div>
+    <figcaption>
+      Cada casilla, una de cada 200 noticias.
+      <span class="leyenda">
+        {ORIGENES.map((o) => <span><i class={`muestra ${o.clave}`} />{o.nombre}</span>)}
+        <span><i class="muestra propia" />Texto que solo tiene ese medio</span>
+      </span>
+    </figcaption>
+  </figure>
+</section>
+
+{principal && (
+  <section class="bloque">
+    <p class="antetitulo">Un ejemplo de esa semana</p>
+    <h2>La misma noticia, {principal.piezas.length} medios, {principal.piezas.length} titulares</h2>
+    <p class="entradilla">
+      Estos {principal.piezas.length} medios publicaron el mismo texto. Cada uno le puso su titular, pero
+      debajo al menos la mitad de las palabras son las mismas, en el mismo orden. Lo escribió una agencia.
+    </p>
+    <Ejemplo ejemplo={principal} />
+  </section>
+)}
+
+<section class="bloque">
+  <p class="antetitulo">Por qué pasa</p>
+  <h2>De dónde sale ese texto</h2>
+  <div class="barra grande" role="img" aria-label={ORIGENES.map((o) => `${o.nombre}: ${parte(o.clave)} %`).join("; ")}>
+    {ORIGENES.map((o) => <i class={o.clave} style={`width:${razon(s.origen[o.clave], s.implicadas)}%`}
+      data-globo={`${o.nombre}: ${n(s.origen[o.clave])} noticias`} />)}
+  </div>
+  <div class="origenes">
+    <article>
+      <p class="cifra"><i class="muestra agencia" />{parte("agencia")}&nbsp;%</p>
+      <h3>Lo escribió una agencia de noticias</h3>
+      <p>EFE, Europa Press o Colpisa redactan la noticia y se la venden a muchos medios a la vez, que la publican tal cual o con pocos cambios. Es legal y es como funciona la prensa desde hace un siglo; lo que no siempre se ve es que el texto no es del medio.</p>
+    </article>
+    <article>
+      <p class="cifra"><i class="muestra nota" />{parte("nota")}&nbsp;%</p>
+      <h3>Es un comunicado de prensa</h3>
+      <p>Un ministerio, un partido o una empresa envía un texto ya redactado y el medio lo publica como noticia. Es el único caso en que sabemos seguro quién lo escribió, y solo vemos los comunicados de {s.emisores_con_notas} organismos: hay muchos más.</p>
+      {s.ejemplos.nota[0] && <p class="mini">Por ejemplo, <a href={s.ejemplos.nota[0].url} rel="noopener nofollow">este comunicado</a> ({s.ejemplos.nota[0].emisor}) salió en {s.ejemplos.nota[0].piezas.length} medios.</p>}
+    </article>
+    <article>
+      <p class="cifra"><i class="muestra sin_identificar" />{parte("sin_identificar")}&nbsp;%</p>
+      <h3>No sabemos de dónde viene</h3>
+      <p>Varios medios publican lo mismo y no hemos encontrado el original. Lo más probable es que sea una noticia de agencia sin firma o un comunicado que no recogemos. No hemos visto ningún caso de un medio copiando a otro.</p>
+    </article>
+  </div>
+</section>
+
+<section class="bloque">
+  <p class="antetitulo">Medio a medio</p>
+  <h2>Cuánto texto compartido publica cada uno</h2>
+  <p class="entradilla">
+    De cada 100 noticias del medio, cuántas llevan texto que también está en otros. Un número alto no
+    quiere decir que el medio copie: quiere decir que publica mucha noticia de agencia.
+    Pulsa en un medio para ver su detalle.
+  </p>
+  <p class="leyenda">{ORIGENES.map((o) => <span><i class={`muestra ${o.clave}`} />{o.nombre}</span>)}</p>
+  <ol class="medios">
+    {medios.map((m) => (
+      <li class:list={{ pocas: m.total < MIN_PIEZAS }}>
+        <a href={`/${tema}/medio/${m.id}/`}>
+          <span class="nombre">{m.nombre}{m.total < MIN_PIEZAS && " *"}</span>
+          <span class="barra" style={`width:${(100 * razon(m.implicadas, m.total)) / ESCALA}%`}>
+            {ORIGENES.filter((o) => m[o.clave] > 0).map((o) => (
+              <i class={o.clave} style={`flex:${m[o.clave]}`} data-globo={`${m.nombre} · ${o.nombre}: ${n(m[o.clave])} de ${n(m.total)} noticias`} />
+            ))}
+          </span>
+          <span class="valor">{pct(m.implicadas, m.total)}&nbsp;%</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="letra-pequena">
+    * Menos de {MIN_PIEZAS} noticias leídas esa semana: el porcentaje es poco fiable.
+    {sinDatos.length > 0 && ` No pudimos leer ${sinDatos.map((m) => m.nombre).join(", ")}.`}
+    {s.agencias.map((a) => ` ${a.nombre} es una agencia y no está en la lista.`)}
+  </p>
+</section>
+
+<section class="bloque preguntas">
+  <p class="antetitulo">Para leerlo bien</p>
+  <h2>Lo que esto dice y lo que no</h2>
+  <dl>
+    <div><dt>¿Es plagio?</dt><dd>No. Los medios pagan a las agencias por esos textos y los comunicados se envían para que se publiquen. Aquí solo se mide cuánto de lo que lees no lo ha escrito el medio que lo firma.</dd></div>
+    <div><dt>¿Quién copia a quién?</dt><dd>No lo decimos, porque no es lo que ocurre: revisamos 60 casos en los que un medio publicó después que otro y en ninguno había copiado al primero. Los dos habían recibido el mismo texto.</dd></div>
+    <div><dt>¿Cómo se mide?</dt><dd>Se comparan los textos buscando secuencias de cinco palabras idénticas. Una noticia cuenta si comparte la mitad o más de su texto, y al menos 80 palabras, con otra de una empresa distinta. Lo que un grupo reparte entre sus propios periódicos no cuenta.</dd></div>
+    <div><dt>¿Es la cifra real?</dt><dd>Es un mínimo. Solo vemos los medios que se dejan leer gratis y no detectamos los textos reescritos con otras palabras.</dd></div>
+  </dl>
+</section>

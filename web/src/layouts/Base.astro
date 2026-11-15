@@ -1,14 +1,16 @@
 ---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/source-serif-4";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "../estilos.css";
-import { semana, rango, fecha } from "../lib/datos";
-const { titulo, descripcion } = Astro.props;
+import { semana, rango, fecha, TEMAS } from "../lib/datos";
+const { titulo, descripcion, tema } = Astro.props;
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema={tema}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,24 +20,17 @@ const { titulo, descripcion } = Astro.props;
   </head>
   <body>
     <header class="cabecera">
-      <a class="marca" href="/">churnalismo</a>
-      <p>Cuánto texto comparten los medios españoles y de dónde sale</p>
+      <a class="marca" href={`/${tema}/`}>churnalismo</a>
+      <nav aria-label="Versiones de diseño">
+        {TEMAS.map((t) => <a href={`/${t.id}/`} aria-current={t.id === tema ? "page" : undefined}>{t.nombre}</a>)}
+      </nav>
     </header>
     <main><slot /></main>
     <footer class="pie">
-      <p>
-        Semana {rango(semana)}. Datos calculados el {fecha(semana.generado)} sobre lo recogido hasta ese día.
-        Versión de prueba, sin abrir al público: las cifras pueden cambiar.
-      </p>
-      <p>
-        Solo se cuenta lo que se ha podido recoger, así que todas las cifras son mínimos. Que dos medios
-        compartan un texto no dice que uno copie al otro: casi siempre lo han recibido los dos de una
-        agencia o de una nota de prensa.
-      </p>
+      <p>Semana {rango(semana)}. Calculado el {fecha(semana.generado)}. Versión de prueba, sin abrir al público.</p>
     </footer>
     <div id="globo" role="status" hidden></div>
     <script>
-      // Globo con el detalle del segmento o del punto que se señala.
       const globo = document.getElementById("globo")!;
       document.addEventListener("pointermove", (e) => {
         const marca = (e.target as Element).closest?.("[data-globo]") as HTMLElement | null;
@@ -46,7 +41,6 @@ const { titulo, descripcion } = Astro.props;
         globo.style.left = Math.max(8, Math.min(e.clientX - ancho / 2, innerWidth - ancho - 8)) + "px";
         globo.style.top = e.clientY - globo.offsetHeight - 14 + "px";
       });
-      document.addEventListener("pointerleave", () => (globo.hidden = true));
     </script>
   </body>
 </html>

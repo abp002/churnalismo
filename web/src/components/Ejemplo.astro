@@ -1,0 +1,30 @@
+---
+// Un texto real y los medios que lo publicaron: solo titulares y enlaces.
+import { n } from "../lib/datos";
+const { ejemplo, visibles = 6 } = Astro.props;
+const antes = ejemplo.piezas.slice(0, visibles);
+const resto = ejemplo.piezas.slice(visibles);
+---
+<div class="ejemplo">
+  {ejemplo.emisor && (
+    <p class="origen-ejemplo">
+      <span>Comunicado · {ejemplo.emisor}</span>
+      <a href={ejemplo.url} rel="noopener nofollow">{ejemplo.titulo}</a>
+    </p>
+  )}
+  <ul>
+    {antes.map((p) => (
+      <li><span class="medio">{p.nombre}</span><a href={p.url} rel="noopener nofollow">{p.titulo}</a></li>
+    ))}
+  </ul>
+  {resto.length > 0 && (
+    <details>
+      <summary>Ver los otros {n(resto.length)} medios</summary>
+      <ul>
+        {resto.map((p) => (
+          <li><span class="medio">{p.nombre}</span><a href={p.url} rel="noopener nofollow">{p.titulo}</a></li>
+        ))}
+      </ul>
+    </details>
+  )}
+</div>

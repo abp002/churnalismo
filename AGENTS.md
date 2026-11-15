@@ -17,7 +17,7 @@ Issues: abp002/churnalismo
   - `exportar.py`: el JSON que lee la web (#11), sin textos. Cada pieza implicada va a un solo origen (nota, agencia, sin identificar, por ese orden) y el reparto suma las implicadas de `analizar`.
   - `almacen.py`: PostgreSQL (`piezas`, `pasadas`). El HTML crudo va comprimido con zstd en `$CHURN_DATOS/html/AAAA/MM/DD/`.
 - Fuentes en `fuentes/medios.yaml` (con su grupo editorial: la sindicación dentro del grupo no cuenta como copia) y `fuentes/emisores.yaml` (notas de prensa, cada una con su listado y su `patron`).
-- Web en `web/` (Astro, estática, D11): portada y página por medio. Lee `web/src/data/semanas/*.json` (uno por ventana; enseña el último). Lleva `noindex` (meta, `robots.txt` y `_headers`) hasta H3.
+- Web en `web/` (Astro, estática, D11): portada y página por medio, en tres versiones de diseño provisionales (`/a/`, `/b/`, `/c/`, mismo marcado y un bloque de CSS por tema en `src/estilos.css`) hasta que se elija una. Lee `web/src/data/semanas/*.json` (uno por ventana; enseña el último). Lleva `noindex` (meta, `robots.txt` y `_headers`) hasta H3.
 
 ## Comandos
 

@@ -4,6 +4,8 @@ Cada pieza implicada va a un solo origen, por este orden: sale de una nota recog
 texto de agencia, o comparte texto con otro grupo sin origen identificado (D15: entre medios no
 se dice quién copia). Las piezas de la propia agencia cuentan como agencia. Así el reparto suma
 las implicadas de `analizar`, que es de donde salen todas las cifras.
+
+Los ejemplos son los textos que salen en más grupos: de cada pieza solo el titular y el enlace.
 """
 
 from collections import defaultdict
@@ -17,7 +19,7 @@ ORIGENES = ("nota", "agencia", "sin_identificar")
 
 def origen_por_pieza(r: Resultado) -> dict[int, str]:
     origen = {i: "agencia" if agencia or d.grupo in AGENCIAS else "sin_identificar"
-              for i, (d, agencia) in compartidas(r).items()}
+              for i, (d, agencia, _) in compartidas(r).items()}
     origen.update({c.b.id: "nota" for c in r.con_notas})
     return origen
 
@@ -26,6 +28,62 @@ def _cuenta(piezas_por_otro: dict[str, set[int]], fuentes: dict[str, Fuente]) ->
     filas = [{"id": f, "nombre": fuentes[f].nombre if f in fuentes else f, "piezas": len(ids)}
              for f, ids in piezas_por_otro.items()]
     return sorted(filas, key=lambda x: (-x["piezas"], x["nombre"]))
+
+
+N_EJEMPLOS = 4
+MAX_PIEZAS_EJEMPLO = 60
+
+
+def _pieza(d: Doc, fuentes: dict[str, Fuente]) -> dict:
+    return {"medio": d.fuente, "nombre": fuentes[d.fuente].nombre if d.fuente in fuentes else d.fuente,
+            "titulo": d.titulo, "url": d.url}
+
+
+def ejemplos(r: Resultado, fuentes: dict[str, Fuente]) -> dict[str, list[dict]]:
+    """Por origen, los textos que aparecen en más grupos distintos (y con titular y enlace)."""
+    def una_por_medio(ds: list[Doc]) -> list[dict]:
+        vistas: dict[str, Doc] = {}
+        for d in sorted(ds, key=lambda d: d.id):
+            if d.titulo and d.url:
+                vistas.setdefault(d.fuente, d)
+        return sorted((_pieza(d, fuentes) for d in vistas.values()), key=lambda p: p["nombre"].lower())
+
+    def mejores(grupos_de_piezas: list[tuple[dict, list[Doc]]], minimo: int = 2) -> list[dict]:
+        filas = []
+        for cabecera, ds in grupos_de_piezas:
+            piezas = una_por_medio(ds)
+            if len(piezas) >= minimo and len(ds) <= MAX_PIEZAS_EJEMPLO:
+                filas.append({**cabecera, "grupos": len({d.grupo for d in ds}), "piezas": piezas})
+        return sorted(filas, key=lambda f: (-f["grupos"], -len(f["piezas"])))[:N_EJEMPLOS]
+
+    # Entre medios: una pieza y las que coinciden directamente con ella (no todo el componente,
+    # que encadena textos distintos). Una por componente, la que llega a más grupos.
+    de_nota = {c.b.id for c in r.con_notas}
+    info = compartidas(r)
+    vecinas: dict[int, list[Doc]] = defaultdict(list)
+    for c in r.entre_medios:
+        vecinas[c.a.id].append(c.b)
+        vecinas[c.b.id].append(c.a)
+    estrellas: dict[int, list[Doc]] = {}
+    for i, vs in vecinas.items():
+        d, _, comp = info[i]
+        ds = [d, *vs]
+        if any(x.id in de_nota for x in ds):
+            continue
+        if comp not in estrellas or len({x.grupo for x in ds}) > len({x.grupo for x in estrellas[comp]}):
+            estrellas[comp] = ds
+    agencia_de = {comp: agencia for _, agencia, comp in info.values()}
+    limpios = estrellas
+
+    notas: dict[int, tuple[Doc, list[Doc]]] = {}
+    for c in r.con_notas:
+        notas.setdefault(c.a.id, (c.a, []))[1].append(c.b)
+    return {
+        "nota": mejores([({"emisor": fuentes[nt.fuente].nombre if nt.fuente in fuentes else nt.fuente,
+                           "titulo": nt.titulo, "url": nt.url}, ds) for nt, ds in notas.values()], minimo=1),
+        "agencia": mejores([({}, ds) for comp, ds in limpios.items() if agencia_de[comp]]),
+        "sin_identificar": mejores([({}, ds) for comp, ds in limpios.items() if not agencia_de[comp]]),
+    }
 
 
 def exportar(docs: list[Doc], fuentes: list[Fuente], desde: str, hasta: str,
@@ -69,4 +127,5 @@ def exportar(docs: list[Doc], fuentes: list[Fuente], desde: str, hasta: str,
         "emisores_con_notas": len({d.fuente for d in docs if d.clase == "nota"}),
         "medios": sorted(medios, key=lambda m: m["nombre"].lower()),
         "agencias": agencias,
+        "ejemplos": ejemplos(r, por_id),
     }

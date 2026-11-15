@@ -76,6 +76,19 @@ def test_un_medio_sin_piezas_sale_con_cero_y_no_se_exporta_ningun_texto():
     assert "nota0 nota1" not in str(e) and "teletipo0" not in str(e)
 
 
+def test_los_ejemplos_llevan_titular_y_enlace_de_cada_medio_y_nunca_texto():
+    ds = docs()
+    for d in ds:
+        d.titulo, d.url = f"Titular {d.id}", f"https://ej.es/{d.id}"
+    e = exportar(ds, FUENTES, "2026-10-30", "2026-11-06")["ejemplos"]
+    assert e["nota"] == [{"emisor": "La Moncloa", "titulo": "Titular 1", "url": "https://ej.es/1", "grupos": 1,
+                          "piezas": [{"medio": "abc", "nombre": "ABC", "titulo": "Titular 2", "url": "https://ej.es/2"}]}]
+    assert [p["medio"] for p in e["agencia"][0]["piezas"]] == ["abc", "europapress"]
+    assert [p["medio"] for p in e["sin_identificar"][0]["piezas"]] == ["abc", "elmundo"]
+    assert e["sin_identificar"][0]["grupos"] == 2
+    assert "teletipo0" not in str(e) and "comun0" not in str(e)
+
+
 def test_exportar_desde_la_base_solo_cuenta_la_ventana(con):
     def guardar(url, fuente, clase, grupo, texto, dia):
         almacen.guardar(con, {"url": url, "fuente": fuente, "clase": clase, "grupo": grupo, "titulo": "t",

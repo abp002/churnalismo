@@ -36,6 +36,7 @@ class Doc:
     titulo: str | None
     texto: str
     publicada: datetime | None = None  # con hora (#8); None si el HTML no la trae
+    url: str | None = None
 
 
 @dataclass
@@ -141,8 +142,8 @@ class Origenes:
     comun: Counter = field(default_factory=Counter)  # fuente: piezas compartidas de origen sin identificar
 
 
-def compartidas(r: Resultado) -> dict[int, tuple[Doc, bool]]:
-    """Piezas que comparten texto con otro grupo: id → (pieza, si su origen es de agencia). Las
+def compartidas(r: Resultado) -> dict[int, tuple[Doc, bool, int]]:
+    """Piezas que comparten texto con otro grupo: id → (pieza, si su origen es de agencia, componente). Las
     parejas se agrupan en componentes: si una pieza del componente es de agencia, lo es todo él."""
     padre: dict[int, int] = {}
 
@@ -160,10 +161,10 @@ def compartidas(r: Resultado) -> dict[int, tuple[Doc, bool]]:
     componentes: dict[int, list[Doc]] = defaultdict(list)
     for i, d in docs.items():
         componentes[raiz(i)].append(d)
-    salida: dict[int, tuple[Doc, bool]] = {}
-    for ds in componentes.values():
+    salida: dict[int, tuple[Doc, bool, int]] = {}
+    for comp, ds in componentes.items():
         agencia = _de_agencia(ds)
-        salida.update({d.id: (d, agencia) for d in ds})
+        salida.update({d.id: (d, agencia, comp) for d in ds})
     return salida
 
 
@@ -173,7 +174,7 @@ def origenes(r: Resultado) -> Origenes:
     o = Origenes()
     for fuente in {c.b.id: c.b.fuente for c in r.con_notas}.values():
         o.de_notas[fuente] += 1
-    for d, agencia in compartidas(r).values():
+    for d, agencia, _ in compartidas(r).values():
         if d.grupo not in AGENCIAS:
             (o.agencia if agencia else o.comun)[d.fuente] += 1
     return o

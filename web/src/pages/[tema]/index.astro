@@ -1,0 +1,11 @@
+---
+import Base from "../../layouts/Base.astro";
+import Portada from "../../components/Portada.astro";
+import { TEMAS } from "../../lib/datos";
+export const getStaticPaths = () => TEMAS.map((t) => ({ params: { tema: t.id } }));
+const { tema } = Astro.params;
+---
+<Base tema={tema} titulo="churnalismo · cuánto texto comparten los medios españoles"
+  descripcion="Qué parte de las noticias de la prensa española es el mismo texto en varios medios y de dónde sale.">
+  <Portada tema={tema} />
+</Base>

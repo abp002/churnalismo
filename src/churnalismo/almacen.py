@@ -109,11 +109,11 @@ def muestra(con: psycopg.Connection, desde: str, hasta: str, margen_notas: int =
     return con.execute(
         """
         WITH p AS (
-            SELECT id, fuente, grupo, clase, titulo, texto, nullif(publicada, 'epoch') AS publicada,
+            SELECT id, fuente, grupo, clase, titulo, texto, nullif(publicada, 'epoch') AS publicada, url,
                    coalesce(left(fecha_pub, 10), recogida::date::text) AS dia
             FROM piezas WHERE texto IS NOT NULL
         )
-        SELECT id, fuente, grupo, clase, titulo, texto, publicada FROM p
+        SELECT id, fuente, grupo, clase, titulo, texto, publicada, url FROM p
         WHERE dia <= %(hasta)s
           AND dia >= CASE WHEN clase = 'nota' THEN %(desde_notas)s ELSE %(desde)s END
         """,

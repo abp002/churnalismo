@@ -1,0 +1,103 @@
+---
+import { semana as s, ORIGENES, MIN_PIEZAS, n, pct, razon, rango, unaDeCada } from "../lib/datos";
+const { tema, m } = Astro.props;
+const conDatos = s.medios.filter((x) => x.total > 0);
+const ESCALA = Math.ceil(Math.max(...conDatos.map((x) => razon(x.implicadas, x.total))) / 10) * 10;
+const propio = razon(m.implicadas, m.total);
+const puesto = conDatos.filter((x) => razon(x.implicadas, x.total) > propio).length + 1;
+const esMedio = new Set(s.medios.map((x) => x.id));
+const comparte = m.comparte_con.slice(0, 12);
+const maxComparte = Math.max(1, ...comparte.map((c) => c.piezas));
+const x = (v: number) => 6 + (988 * v) / ESCALA;
+const anclaje = propio / ESCALA > 0.8 ? "end" : propio / ESCALA < 0.12 ? "start" : "middle";
+const marcas = Array.from({ length: ESCALA / 10 + 1 }, (_, i) => i * 10);
+---
+<p class="miga"><a href={`/${tema}/`}>← Todos los medios</a></p>
+{m.total === 0 ? (
+  <section class="portada sola">
+    <div class="texto">
+      <p class="antetitulo">{m.nombre}</p>
+      <h1>Sin datos esta semana</h1>
+      <p class="entradilla">No pudimos leer este medio: bloquea la lectura automática.</p>
+    </div>
+  </section>
+) : (
+  <>
+    <section class="portada sola">
+      <div class="texto">
+        <p class="antetitulo">{m.nombre}{m.grupo !== m.nombre && ` · grupo ${m.grupo}`} · semana {rango(s)}</p>
+        <h1><span class="clave">{pct(m.implicadas, m.total)}&nbsp;%</span> de lo que publicó {m.nombre} es texto que también salió en otros medios</h1>
+        <p class="entradilla">
+          Son {n(m.implicadas)} de las {n(m.total)} noticias que le leímos, más o menos {unaDeCada(m.implicadas, m.total)}.
+          En el conjunto de medios es el {pct(s.implicadas, s.total)}&nbsp;%.
+          {m.total < MIN_PIEZAS && " Con tan pocas noticias leídas, el porcentaje es poco fiable."}
+        </p>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <p class="antetitulo">Comparado con los demás</p>
+      <h2>Es el {puesto}.º de {conDatos.length} medios</h2>
+      <div class="posicion">
+        <svg viewBox="0 0 1000 70" role="img" aria-label={`${m.nombre}: ${pct(m.implicadas, m.total)} %, puesto ${puesto} de ${conDatos.length}.`}>
+          <line x1={x(0)} x2={x(ESCALA)} y1="38" y2="38" class="eje" />
+          {marcas.map((v, i) => (
+            <text x={x(v)} y="62" text-anchor={i === 0 ? "start" : i === marcas.length - 1 ? "end" : "middle"}>{v}&nbsp;%</text>
+          ))}
+          {conDatos.filter((o) => o.id !== m.id).map((o) => (
+            <circle cx={x(razon(o.implicadas, o.total))} cy="38" r="6" class="otro" data-globo={`${o.nombre}: ${pct(o.implicadas, o.total)} %`} />
+          ))}
+          <circle cx={x(propio)} cy="38" r="8" class="propio" />
+          <text class="propio" x={x(propio)} y="18" text-anchor={anclaje}>{m.nombre}</text>
+        </svg>
+        <p class="letra-pequena">Cada punto es un medio. Pasa el ratón para ver cuál.</p>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <p class="antetitulo">Por qué</p>
+      <h2>De dónde sale su texto compartido</h2>
+      <div class="barra grande" role="img" aria-label={ORIGENES.map((o) => `${o.nombre}: ${n(m[o.clave])}`).join("; ")}>
+        {ORIGENES.filter((o) => m[o.clave] > 0).map((o) => <i class={o.clave} style={`width:${razon(m[o.clave], m.implicadas)}%`} data-globo={`${o.nombre}: ${n(m[o.clave])} noticias`} />)}
+      </div>
+      <div class="origenes">
+        {ORIGENES.map((o) => (
+          <article>
+            <p class="cifra"><i class={`muestra ${o.clave}`} />{n(m[o.clave])}</p>
+            <h3>{o.nombre}</h3>
+            <p>{pct(m[o.clave], m.total)}&nbsp;% de sus noticias</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="bloque dos">
+      <div>
+        <p class="antetitulo">Coincidencias</p>
+        <h2>Con qué medios coincide</h2>
+        <p class="entradilla">Noticias de {m.nombre} cuyo texto está también en cada medio. No indica quién lo escribió: casi siempre es una agencia que sirve a los dos.</p>
+        {comparte.length === 0 ? <p class="entradilla">Ninguna esta semana.</p> : (
+          <ul class="lista">
+            {comparte.map((c) => (
+              <li>
+                {esMedio.has(c.id) ? <a href={`/${tema}/medio/${c.id}/`}>{c.nombre}</a> : <span>{c.nombre} (agencia)</span>}
+                <span class="raya" style={`width:${(100 * c.piezas) / maxComparte}%`} />
+                <span class="valor">{n(c.piezas)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <p class="antetitulo">Comunicados</p>
+        <h2>De quién publica comunicados</h2>
+        <p class="entradilla">Noticias que reproducen al menos la mitad de un comunicado de prensa.</p>
+        {m.emisores.length === 0 ? <p class="entradilla">Ninguno de los que recogemos esta semana.</p> : (
+          <ul class="lista corta">
+            {m.emisores.map((e) => <li><span>{e.nombre}</span><span class="valor">{n(e.piezas)}</span></li>)}
+          </ul>
+        )}
+      </div>
+    </section>
+  </>
+)}
