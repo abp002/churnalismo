@@ -1,0 +1,97 @@
+from datetime import datetime, timezone
+
+from churnalismo import almacen
+from churnalismo.analizar import Doc
+from churnalismo.config import Fuente
+from churnalismo.exportar import exportar
+
+from test_analizar import NOTA, frase, nota, pieza
+
+FUENTES = [
+    Fuente(id="abc", nombre="ABC", clase="medio", grupo="Vocento", dominio="abc.es"),
+    Fuente(id="elmundo", nombre="El Mundo", clase="medio", grupo="Unidad Editorial", dominio="elmundo.es"),
+    Fuente(id="elpais", nombre="El País", clase="medio", grupo="Prisa", dominio="elpais.com"),
+    Fuente(id="europapress", nombre="Europa Press", clase="medio", grupo="Europa Press", dominio="europapress.es"),
+    Fuente(id="moncloa", nombre="La Moncloa", clase="nota", grupo="gobierno", dominio="lamoncloa.gob.es"),
+]
+TELETIPO, COMUN = frase("teletipo", 150), frase("comun", 150)
+
+
+def docs():
+    return [
+        nota(1, NOTA),
+        pieza(2, "abc", "Vocento", NOTA),  # de una nota
+        pieza(3, "abc", "Vocento", TELETIPO),  # de agencia
+        pieza(4, "europapress", "Europa Press", TELETIPO),
+        pieza(5, "abc", "Vocento", COMUN),  # compartido sin origen
+        pieza(6, "elmundo", "Unidad Editorial", COMUN),
+        pieza(7, "abc", "Vocento", frase("propio", 300)),
+        pieza(8, "elmundo", "Unidad Editorial", frase("suyo", 300)),
+    ]
+
+
+def medio(e, id_):
+    return next(m for m in e["medios"] if m["id"] == id_)
+
+
+def test_cada_pieza_implicada_va_a_un_solo_origen_y_el_reparto_suma():
+    e = exportar(docs(), FUENTES, "2026-10-30", "2026-11-06")
+    assert (e["total"], e["implicadas"], e["porcentaje"]) == (7, 5, 71.4)
+    assert e["origen"] == {"nota": 1, "agencia": 2, "sin_identificar": 2}
+    abc = medio(e, "abc")
+    assert (abc["total"], abc["implicadas"]) == (4, 3)
+    assert (abc["nota"], abc["agencia"], abc["sin_identificar"]) == (1, 1, 1)
+    todas = e["medios"] + e["agencias"]
+    assert sum(m["implicadas"] for m in todas) == e["implicadas"]
+    assert sum(m["total"] for m in todas) == e["total"]
+
+
+def test_la_pieza_que_sale_de_una_nota_y_ademas_esta_en_otro_medio_cuenta_como_nota():
+    ds = [nota(1, NOTA), pieza(2, "abc", "Vocento", NOTA), pieza(3, "elmundo", "Unidad Editorial", NOTA)]
+    e = exportar(ds, FUENTES, "2026-10-30", "2026-11-06")
+    assert e["origen"] == {"nota": 2, "agencia": 0, "sin_identificar": 0}
+
+
+def test_la_agencia_va_aparte_y_sus_piezas_son_de_agencia():
+    e = exportar(docs(), FUENTES, "2026-10-30", "2026-11-06")
+    assert [m["id"] for m in e["agencias"]] == ["europapress"]
+    assert "europapress" not in [m["id"] for m in e["medios"]]
+    assert e["agencias"][0]["agencia"] == 1
+
+
+def test_con_quien_comparte_y_de_que_emisor_sin_direccion():
+    e = exportar(docs(), FUENTES, "2026-10-30", "2026-11-06")
+    assert medio(e, "abc")["comparte_con"] == [
+        {"id": "elmundo", "nombre": "El Mundo", "piezas": 1},
+        {"id": "europapress", "nombre": "Europa Press", "piezas": 1},
+    ]
+    assert medio(e, "elmundo")["comparte_con"] == [{"id": "abc", "nombre": "ABC", "piezas": 1}]
+    assert medio(e, "abc")["emisores"] == [{"id": "moncloa", "nombre": "La Moncloa", "piezas": 1}]
+
+
+def test_un_medio_sin_piezas_sale_con_cero_y_no_se_exporta_ningun_texto():
+    e = exportar(docs(), FUENTES, "2026-10-30", "2026-11-06", datetime(2026, 11, 14, tzinfo=timezone.utc))
+    assert medio(e, "elpais")["total"] == 0
+    assert e["generado"] == "2026-11-14T00:00:00+00:00"
+    assert "nota0 nota1" not in str(e) and "teletipo0" not in str(e)
+
+
+def test_exportar_desde_la_base_solo_cuenta_la_ventana(con):
+    def guardar(url, fuente, clase, grupo, texto, dia):
+        almacen.guardar(con, {"url": url, "fuente": fuente, "clase": clase, "grupo": grupo, "titulo": "t",
+                              "autor": None, "fecha_pub": dia, "publicada": None, "http": 200,
+                              "palabras": len((texto or "").split()), "texto": texto, "html": None, "error": None})
+
+    guardar("https://lamoncloa.gob.es/1", "moncloa", "nota", "gobierno", NOTA, "2026-10-29")  # la víspera vale
+    guardar("https://abc.es/1", "abc", "medio", "Vocento", NOTA, "2026-10-30")
+    guardar("https://abc.es/2", "abc", "medio", "Vocento", COMUN, "2026-11-06")
+    guardar("https://elmundo.es/1", "elmundo", "medio", "Unidad Editorial", COMUN, "2026-11-06")
+    guardar("https://elmundo.es/2", "elmundo", "medio", "Unidad Editorial", COMUN, "2026-11-07")  # fuera
+    guardar("https://elpais.com/1", "elpais", "medio", "Prisa", None, "2026-11-01")  # sin texto: no cuenta
+
+    ds = [Doc(*f) for f in almacen.muestra(con, "2026-10-30", "2026-11-06")]
+    e = exportar(ds, FUENTES, "2026-10-30", "2026-11-06")
+    assert (e["total"], e["implicadas"]) == (3, 3)
+    assert e["origen"] == {"nota": 1, "agencia": 0, "sin_identificar": 2}
+    assert (e["notas_recogidas"], e["emisores_con_notas"]) == (1, 1)
+    assert medio(e, "elpais")["total"] == 0

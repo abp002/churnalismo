@@ -1,12 +1,13 @@
-"""churnalismo init | recoger | bucle [--cada SEG] | estado | analizar --desde --hasta | fechar --desde"""
+"""churnalismo init | recoger | bucle [--cada SEG] | estado | analizar --desde --hasta | exportar --desde --hasta | fechar --desde"""
 
 import argparse
+import json
 import logging
 import os
 import time
 from pathlib import Path
 
-from . import almacen, analizar, correo, recoger
+from . import almacen, analizar, correo, exportar, recoger
 from .config import cargar
 
 
@@ -23,6 +24,9 @@ def main() -> None:
     an.add_argument("--desde", required=True, help="AAAA-MM-DD")
     an.add_argument("--hasta", required=True, help="AAAA-MM-DD, incluido")
     an.add_argument("--ejemplos", type=int, default=15)
+    ex = sub.add_parser("exportar", help="el JSON de la ventana que lee la web, por la salida estándar (#11)")
+    ex.add_argument("--desde", required=True, help="AAAA-MM-DD")
+    ex.add_argument("--hasta", required=True, help="AAAA-MM-DD, incluido")
     fe = sub.add_parser("fechar", help="rellena la hora de publicación desde el HTML guardado (#8)")
     fe.add_argument("--desde", required=True, help="AAAA-MM-DD, por fecha de recogida")
     a = ap.parse_args()
@@ -52,6 +56,10 @@ def main() -> None:
         with almacen.conectar() as con:
             docs = [analizar.Doc(*fila) for fila in almacen.muestra(con, a.desde, a.hasta)]
         _informe(analizar.analizar(docs), a.ejemplos)
+    elif a.orden == "exportar":
+        with almacen.conectar() as con:
+            docs = [analizar.Doc(*fila) for fila in almacen.muestra(con, a.desde, a.hasta)]
+        print(json.dumps(exportar.exportar(docs, fuentes, a.desde, a.hasta), ensure_ascii=False, indent=1))
     elif a.orden == "fechar":
         _fechar(a.desde)
     elif a.orden == "estado":

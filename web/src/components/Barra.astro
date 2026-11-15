@@ -1,0 +1,12 @@
+---
+// Barra apilada por origen. `sobre` es el 100 % del ancho (piezas del medio × escala).
+import { ORIGENES, n, pct } from "../lib/datos";
+const { medio, sobre, grande = false, nombre = "" } = Astro.props;
+---
+<div class:list={["barra", { grande }]} role="img"
+  aria-label={ORIGENES.map((o) => `${o.nombre}: ${n(medio[o.clave])}`).join("; ")}>
+  {ORIGENES.filter((o) => medio[o.clave] > 0).map((o) => (
+    <i class={o.clave} style={`width:${(100 * medio[o.clave]) / sobre}%`}
+      data-globo={`${nombre ? nombre + " · " : ""}${o.nombre}: ${n(medio[o.clave])} piezas (${pct(medio[o.clave], medio.total)} %)`} />
+  ))}
+</div>

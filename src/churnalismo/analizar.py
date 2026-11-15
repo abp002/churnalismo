@@ -141,14 +141,9 @@ class Origenes:
     comun: Counter = field(default_factory=Counter)  # fuente: piezas compartidas de origen sin identificar
 
 
-def origenes(r: Resultado) -> Origenes:
-    """Por medio: piezas que salen de una nota (con dirección: la nota es el origen) y piezas que
-    comparten texto con otro grupo, separadas en agencia y origen sin identificar. Las parejas
-    se agrupan en componentes: si una pieza del componente es de agencia, lo es todo él."""
-    o = Origenes()
-    for fuente in {c.b.id: c.b.fuente for c in r.con_notas}.values():
-        o.de_notas[fuente] += 1
-
+def compartidas(r: Resultado) -> dict[int, tuple[Doc, bool]]:
+    """Piezas que comparten texto con otro grupo: id → (pieza, si su origen es de agencia). Las
+    parejas se agrupan en componentes: si una pieza del componente es de agencia, lo es todo él."""
     padre: dict[int, int] = {}
 
     def raiz(x: int) -> int:
@@ -165,9 +160,20 @@ def origenes(r: Resultado) -> Origenes:
     componentes: dict[int, list[Doc]] = defaultdict(list)
     for i, d in docs.items():
         componentes[raiz(i)].append(d)
+    salida: dict[int, tuple[Doc, bool]] = {}
     for ds in componentes.values():
-        contador = o.agencia if _de_agencia(ds) else o.comun
-        for d in ds:
-            if d.grupo not in AGENCIAS:
-                contador[d.fuente] += 1
+        agencia = _de_agencia(ds)
+        salida.update({d.id: (d, agencia) for d in ds})
+    return salida
+
+
+def origenes(r: Resultado) -> Origenes:
+    """Por medio: piezas que salen de una nota (con dirección: la nota es el origen) y piezas que
+    comparten texto con otro grupo, separadas en agencia y origen sin identificar."""
+    o = Origenes()
+    for fuente in {c.b.id: c.b.fuente for c in r.con_notas}.values():
+        o.de_notas[fuente] += 1
+    for d, agencia in compartidas(r).values():
+        if d.grupo not in AGENCIAS:
+            (o.agencia if agencia else o.comun)[d.fuente] += 1
     return o

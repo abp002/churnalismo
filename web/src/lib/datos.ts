@@ -1,0 +1,39 @@
+// Las ventanas exportadas por `churnalismo exportar` (una por fichero); la web enseña la última.
+export interface Cuenta { id: string; nombre: string; piezas: number }
+export interface Medio {
+  id: string; nombre: string; grupo: string; total: number; implicadas: number;
+  nota: number; agencia: number; sin_identificar: number;
+  comparte_con: Cuenta[]; emisores: Cuenta[];
+}
+export interface Semana {
+  desde: string; hasta: string; generado: string;
+  total: number; implicadas: number; porcentaje: number;
+  origen: Record<Origen, number>;
+  notas_recogidas: number; emisores_con_notas: number;
+  medios: Medio[]; agencias: Medio[];
+}
+export type Origen = "nota" | "agencia" | "sin_identificar";
+
+export const ORIGENES: { clave: Origen; nombre: string; largo: string }[] = [
+  { clave: "nota", nombre: "Nota de prensa", largo: "sale de una nota de prensa recogida" },
+  { clave: "agencia", nombre: "Agencia", largo: "texto de agencia" },
+  { clave: "sin_identificar", nombre: "Sin identificar", largo: "compartido con otro grupo, sin origen identificado" },
+];
+
+const ficheros = import.meta.glob<Semana>("../data/semanas/*.json", { eager: true, import: "default" });
+export const semanas: Semana[] = Object.keys(ficheros).sort().map((k) => ficheros[k]);
+export const semana: Semana = semanas[semanas.length - 1];
+
+// Por debajo de esto el porcentaje de un medio baila demasiado para compararlo.
+export const MIN_PIEZAS = 300;
+
+const entero = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
+const decimal = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const n = (x: number) => entero.format(x);
+export const pct = (parte: number, total: number) => (total ? decimal.format((100 * parte) / total) : "0,0");
+export const razon = (parte: number, total: number) => (total ? (100 * parte) / total : 0);
+
+const dia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+const diaAno = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const rango = (s: Semana) => `del ${dia.format(new Date(s.desde))} al ${diaAno.format(new Date(s.hasta))}`;
+export const fecha = (iso: string) => diaAno.format(new Date(iso));

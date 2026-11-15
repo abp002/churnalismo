@@ -14,14 +14,18 @@ Issues: abp002/churnalismo
   - `comparar.py`: shingles de 5 palabras y contención (la lógica que decide qué es copia).
   - `correo.py`: notas que llegan por correo a un buzón suscrito a las salas de prensa (IMAP, en cada vuelta del bucle si hay `CHURN_IMAP_USER`; solo los sin leer de los dos últimos días, 200 por vuelta). Un emisor solo por correo va en `emisores.yaml` con `dominio` y sin listados; `remitentes` añade otros dominios de envío.
   - `analizar.py`: el listón del prerregistro sobre una muestra (candidatos por muestreo de shingles, luego contención exacta).
+  - `exportar.py`: el JSON que lee la web (#11), sin textos. Cada pieza implicada va a un solo origen (nota, agencia, sin identificar, por ese orden) y el reparto suma las implicadas de `analizar`.
   - `almacen.py`: PostgreSQL (`piezas`, `pasadas`). El HTML crudo va comprimido con zstd en `$CHURN_DATOS/html/AAAA/MM/DD/`.
 - Fuentes en `fuentes/medios.yaml` (con su grupo editorial: la sindicación dentro del grupo no cuenta como copia) y `fuentes/emisores.yaml` (notas de prensa, cada una con su listado y su `patron`).
+- Web en `web/` (Astro, estática, D11): portada y página por medio. Lee `web/src/data/semanas/*.json` (uno por ventana; enseña el último). Lleva `noindex` (meta, `robots.txt` y `_headers`) hasta H3.
 
 ## Comandos
 
-- `uv run pytest -q` — tests.
+- `.claude/code/run.sh test` — tests; levanta un PostgreSQL desechable en Docker (`churnalismo-test-db`, puerto 55432) para los de integración, que con `uv run pytest -q` a secas se saltan.
 - `uv run churnalismo init | recoger [--solo id…] | bucle [--cada 1800] | estado | analizar --desde AAAA-MM-DD --hasta AAAA-MM-DD` (necesita `DATABASE_URL`).
 - La muestra: `ssh nas "docker exec churnalismo churnalismo analizar --desde 2026-10-30 --hasta 2026-11-06"` (~1 min).
+- Datos de la web: `ssh nas "docker exec churnalismo churnalismo exportar --desde 2026-10-30 --hasta 2026-11-06" > web/src/data/semanas/2026-10-30.json`.
+- Web: `cd web && pnpm install && pnpm dev` (o `pnpm build`, sale en `web/dist`).
 - `./deploy.sh` — tests, sube al NAS (`/volume1/docker/build/churnalismo`) y levanta `churnalismo` + `churnalismo-db` con Docker Compose. La contraseña de la base y las del buzón (`CHURN_IMAP_*`) viven solo en `/volume1/docker/compose/churnalismo/.env`.
 - Estado en el NAS: `ssh nas "docker exec churnalismo churnalismo estado"`.
 
@@ -34,3 +38,4 @@ Se testea solo la lógica de negocio que se toque:
 - `tests/test_correo.py`: correo → nota (emisor por el remitente, texto plano antes que HTML, confirmaciones de suscripción y correos cortos fuera).
 - `tests/test_analizar.py`: las reglas del prerregistro (mitad de la nota o de la pieza más corta, 80 palabras, sindicación del grupo fuera, notas fuera del total, el listón).
 - `tests/test_descubrir.py`: qué URL es una pieza en una portada sin patrón, que el patrón manda, normalizar sin perder la query útil, subdominios, feeds de la portada y de un RSS.
+- `tests/test_exportar.py`: un solo origen por pieza y que el reparto sume, la agencia aparte, con quién comparte (sin dirección), que no sale ningún texto, y la ventana contra la base de prueba.
