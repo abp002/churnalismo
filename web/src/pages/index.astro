@@ -1,95 +1,110 @@
 ---
+// Portada (2026-11-23, #11): lo que se ve con nombres. Qué medios publican el mismo texto
+// (la red, sin dirección: D15) y qué comunicados salen tal cual (lo único con dirección clara).
 import Base from "../layouts/Base.astro";
-import Campo from "../components/Campo.astro";
 import Titular from "../components/Titular.astro";
-import Ejemplo from "../components/Ejemplo.astro";
-import { semana as s, ORIGENES, MIN_PIEZAS, n, pct, razon, rango, unaDeCada } from "../lib/datos";
+import Red from "../components/Red.astro";
+import Origen from "../components/Origen.astro";
+import Medios from "../components/Medios.astro";
+import Preguntas from "../components/Preguntas.astro";
+import { semana as s, n, pct, rango, unaDeCada, dominante } from "../lib/datos";
 
-const medios = s.medios.filter((m) => m.total > 0).sort((a, b) => razon(b.implicadas, b.total) - razon(a.implicadas, a.total));
-const sinDatos = s.medios.filter((m) => m.total === 0);
-const ESCALA = Math.ceil(Math.max(...medios.map((m) => razon(m.implicadas, m.total))) / 10) * 10;
 const nMedios = s.medios.length + s.agencias.length;
-const ejemplo = s.ejemplos.agencia[0];
-const parte = (o) => Math.round(razon(s.origen[o], s.implicadas));
 const frase = unaDeCada(s.implicadas, s.total);
-const TEXTOS = {
-  agencia: { titulo: "Lo escribió una agencia", texto: "EFE, Europa Press o Colpisa redactan la noticia y la venden a muchos medios, que la publican tal cual. Es legal y habitual; lo que no se ve es que el texto no es del medio." },
-  nota: { titulo: "Es un comunicado de prensa", texto: `Un ministerio, un partido o una empresa envía el texto ya redactado y sale como noticia. Solo vemos los comunicados de ${s.emisores_con_notas} organismos: hay muchos más.` },
-  sin_identificar: { titulo: "No sabemos de dónde viene", texto: "Varios medios publican lo mismo y no hemos dado con el original: casi siempre, una agencia que no firma. No hemos visto a ningún medio copiar a otro." },
+
+// Las parejas que más comparten, sin repetir medio, para que cada tarjeta cuente algo distinto.
+const usados = new Set<string>();
+const parejas = s.parejas.filter((p) => {
+  if (usados.has(p.a) || usados.has(p.b)) return false;
+  usados.add(p.a); usados.add(p.b);
+  return true;
+}).slice(0, 4);
+const DE_DONDE = {
+  agencia: "Casi todo es texto de agencia: los dos usan el mismo servicio.",
+  sin_identificar: "Sobre todo, texto idéntico sin firma: el original no está entre lo que leemos.",
+  nota: "Sobre todo, comunicados de prensa.",
 };
+const deDonde = (p) => {
+  const o = dominante(p);
+  return p[o] / p.piezas >= 0.7 ? DE_DONDE[o] : "Mezcla de agencia y de texto sin firma.";
+};
+
+const emisores = s.comunicados.slice(0, 7);
+const enComunicados = s.origen.nota;
+// El comunicado que sale más literal de media, para que el ejemplo se vea de un golpe.
+const media = (e) => e.piezas.reduce((a, p) => a + (p.literal ?? 0), 0) / e.piezas.length;
+const calco = [...s.ejemplos.nota].sort((a, b) => media(b) - media(a))[0];
 ---
-<Base titulo="churnalismo · cuánto texto comparten los medios españoles"
-  descripcion="Qué parte de las noticias de la prensa española es el mismo texto en varios medios y de dónde sale."
-  enlaces={[{ href: "#ejemplo", texto: "Un ejemplo" }, { href: "#origen", texto: "De dónde sale" }, { href: "#medios", texto: "Medio a medio" }]}>
-  <section class="portada">
+<Base titulo="churnalismo · qué medios publican el mismo texto"
+  descripcion="Qué medios españoles publican el mismo texto, de dónde sale y qué comunicados de prensa salen tal cual."
+  enlaces={[{ href: "#parejas", texto: "Parejas" }, { href: "#comunicados", texto: "Comunicados" }, { href: "#medios", texto: "Medio a medio" }]}>
+  <section class="portada con-red">
     <div class="panel">
-      <Titular partes={[{ texto: frase[0].toUpperCase() + frase.slice(1) + " noticias", clave: true }, { texto: " es el mismo texto que publica otro medio" }]} />
-      <p class="entrada">{n(s.total)} noticias de {nMedios} medios españoles, leídas durante la semana {rango(s)}.</p>
+      <Titular partes={[{ texto: "Los medios no se copian." }, { texto: " Publican el mismo texto", clave: true }]} />
+      <p class="entrada">{frase[0].toUpperCase() + frase.slice(1)} noticias ({pct(s.implicadas, s.total)}&nbsp;%) lleva palabra por palabra el texto de otro medio. Casi siempre es porque los dos lo compraron a la misma agencia o recibieron el mismo comunicado. Leídas {n(s.total)} noticias de {nMedios} medios, la semana {rango(s)}.</p>
     </div>
-    <Campo origen={s.origen} implicadas={s.implicadas} total={s.total} />
+    <Red medios={[...s.medios, ...s.agencias]} parejas={s.parejas} />
   </section>
 
-  {ejemplo && (
-    <section class="bloque" id="ejemplo">
-      <div class="cabeza entra">
-        <h2>Una noticia, {ejemplo.piezas.length} medios, {ejemplo.piezas.length} titulares</h2>
-        <p class="entrada">Cada uno le puso su titular. Debajo, el texto es el mismo: lo escribió una agencia.</p>
-      </div>
-      <Ejemplo ejemplo={ejemplo} />
-    </section>
-  )}
-
-  <section class="bloque" id="origen">
-    <div class="cabeza entra"><h2>De dónde sale ese texto</h2></div>
-    <div class="barra grande entra" role="img" aria-label={ORIGENES.map((o) => `${o.nombre}: ${parte(o.clave)} %`).join("; ")}>
-      {ORIGENES.map((o) => <i class={o.clave} style={`flex:${s.origen[o.clave]}`} data-globo={`${o.nombre}: ${n(s.origen[o.clave])} noticias`} />)}
-    </div>
-    <div class="origenes entra">
-      {ORIGENES.map((o, i) => (
-        <article style={`--i:${i}`}>
-          <p class="cifra"><i class={`muestra ${o.clave}`} />{parte(o.clave)}<small>%</small></p>
-          <h3>{TEXTOS[o.clave].titulo}</h3>
-          <p>{TEXTOS[o.clave].texto}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section class="bloque" id="medios">
+  <section class="bloque" id="parejas">
     <div class="cabeza entra">
-      <h2>Medio a medio</h2>
-      <p class="entrada">De cada 100 noticias de un medio, cuántas llevan texto que está también en otros. Un número alto no es copiar: es publicar mucha agencia.</p>
+      <h2>Las parejas que más texto comparten</h2>
+      <p class="entrada">No es que uno copie al otro: cuando dos medios publican lo mismo, casi siempre lo han recibido del mismo sitio. Pero así se ve quién depende del mismo proveedor.</p>
     </div>
-    <p class="leyenda">{ORIGENES.map((o) => <span><i class={`muestra ${o.clave}`} />{o.nombre}</span>)}</p>
-    <ol class="medios entra">
-      {medios.map((m, i) => (
-        <li class:list={{ pocas: m.total < MIN_PIEZAS }} style={`--i:${i}`}>
-          <a href={`/medio/${m.id}/`}>
-            <span class="nombre">{m.nombre}{m.total < MIN_PIEZAS && " *"}</span>
-            <span class="pista"><span class="barra" style={`--ancho:${(100 * razon(m.implicadas, m.total)) / ESCALA}%`}>
-              {ORIGENES.filter((o) => m[o.clave] > 0).map((o) => (
-                <i class={o.clave} style={`flex:${m[o.clave]}`} data-globo={`${m.nombre} · ${o.nombre}: ${n(m[o.clave])} de ${n(m.total)} noticias`} />
-              ))}
-            </span></span>
-            <span class="valor">{pct(m.implicadas, m.total)}&nbsp;%</span>
-          </a>
+    <ol class="parejas entra">
+      {parejas.map((p, i) => (
+        <li style={`--i:${i}`}>
+          <p class="quienes">{p.nombre_a} <span>y</span> {p.nombre_b}</p>
+          <p class="cuantas"><b>{n(p.piezas)}</b> noticias con el mismo texto en una semana</p>
+          <div class="barra" role="img" aria-label={`agencia ${p.agencia}, sin identificar ${p.sin_identificar}, comunicado ${p.nota}`}>
+            {(["agencia", "nota", "sin_identificar"] as const).filter((o) => p[o] > 0).map((o) => <i class={o} style={`flex:${p[o]}`} />)}
+          </div>
+          <p class="entrada">{deDonde(p)}</p>
+          {p.ejemplo && (
+            <div class="titulos">
+              <p><small>{p.ejemplo.a.nombre}</small><a href={p.ejemplo.a.url} rel="noopener">{p.ejemplo.a.titulo}</a></p>
+              <p><small>{p.ejemplo.b.nombre}</small><a href={p.ejemplo.b.url} rel="noopener">{p.ejemplo.b.titulo}</a></p>
+            </div>
+          )}
         </li>
       ))}
     </ol>
-    <p class="letra-pequena">
-      * Menos de {MIN_PIEZAS} noticias leídas: porcentaje poco fiable.
-      {sinDatos.length > 0 && ` No pudimos leer ${sinDatos.map((m) => m.nombre).join(", ")}.`}
-      {s.agencias.map((a) => ` ${a.nombre} es agencia y no está en la lista.`)}
-    </p>
   </section>
 
-  <section class="bloque" id="preguntas">
-    <div class="cabeza entra"><h2>Lo que esto dice y lo que no</h2></div>
-    <dl class="preguntas entra">
-      <div style="--i:0"><dt>¿Es plagio?</dt><dd>No. Los medios pagan a las agencias por esos textos y los comunicados se envían para publicarse. Aquí se mide cuánto de lo que lees no lo escribió el medio que lo firma.</dd></div>
-      <div style="--i:1"><dt>¿Quién copia a quién?</dt><dd>Nadie, que hayamos visto: en 60 casos revisados en los que un medio publicó después que otro, los dos habían recibido el mismo texto.</dd></div>
-      <div style="--i:2"><dt>¿Cómo se mide?</dt><dd>Buscando secuencias idénticas de cinco palabras. Cuenta una noticia si comparte la mitad o más de su texto, y al menos 80 palabras, con otra de una empresa distinta.</dd></div>
-      <div style="--i:3"><dt>¿Es la cifra real?</dt><dd>Es un mínimo: solo vemos los medios que se dejan leer gratis y no detectamos lo reescrito con otras palabras.</dd></div>
-    </dl>
+  <section class="bloque" id="comunicados">
+    <div class="cabeza entra">
+      <h2>Comunicados que salen como noticia</h2>
+      <p class="entrada">Aquí sí hay dirección: el comunicado sale primero y el medio lo publica después, con su firma. {n(enComunicados)} noticias de la semana llevan al menos la mitad de un comunicado de los {s.emisores_con_notas} organismos que leemos.</p>
+    </div>
+    <ol class="emisores entra">
+      {emisores.map((e, i) => (
+        <li style={`--i:${i}`}>
+          <span class="quien">{e.nombre}</span>
+          <span class="cuantas">{n(e.piezas)} noticias</span>
+          <span class="donde">{e.medios.slice(0, 5).map((m) => <span><b>{m.nombre}</b> {m.piezas}</span>)}{e.medios.length > 5 && <span>y {e.medios.length - 5} más</span>}</span>
+        </li>
+      ))}
+    </ol>
+    {calco && (
+      <div class="calco entra">
+        <p class="original"><small>Comunicado · {calco.emisor}</small><a href={calco.url} rel="noopener">{calco.titulo}</a></p>
+        <ol>
+          {calco.piezas.map((p) => (
+            <li>
+              <span class="medio">{p.nombre}</span>
+              <a href={p.url} rel="noopener">{p.titulo}</a>
+              {p.literal != null && <span class="literal" title="Parte del comunicado que está palabra por palabra en la noticia"><i style={`--p:${p.literal}%`} />{p.literal}&nbsp;%</span>}
+            </li>
+          ))}
+        </ol>
+        <p class="pie-campo" style="margin-top:12px">El porcentaje es la parte del comunicado que está palabra por palabra en la noticia.</p>
+      </div>
+    )}
   </section>
+
+  <Origen titulo="De dónde sale todo el texto compartido" />
+
+  <Medios />
+
+  <Preguntas />
 </Base>

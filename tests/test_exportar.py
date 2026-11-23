@@ -82,7 +82,7 @@ def test_los_ejemplos_llevan_titular_y_enlace_de_cada_medio_y_nunca_texto():
         d.titulo, d.url = f"Titular {d.id}", f"https://ej.es/{d.id}"
     e = exportar(ds, FUENTES, "2026-10-30", "2026-11-06")["ejemplos"]
     assert e["nota"] == [{"emisor": "La Moncloa", "titulo": "Titular 1", "url": "https://ej.es/1", "grupos": 1,
-                          "piezas": [{"medio": "abc", "nombre": "ABC", "titulo": "Titular 2", "url": "https://ej.es/2"}]}]
+                          "piezas": [{"medio": "abc", "nombre": "ABC", "titulo": "Titular 2", "url": "https://ej.es/2", "literal": 100}]}]
     assert [p["medio"] for p in e["agencia"][0]["piezas"]] == ["abc", "europapress"]
     assert [p["medio"] for p in e["sin_identificar"][0]["piezas"]] == ["abc", "elmundo"]
     assert e["sin_identificar"][0]["grupos"] == 2
@@ -108,3 +108,41 @@ def test_exportar_desde_la_base_solo_cuenta_la_ventana(con):
     assert e["origen"] == {"nota": 1, "agencia": 0, "sin_identificar": 2}
     assert (e["notas_recogidas"], e["emisores_con_notas"]) == (1, 1)
     assert medio(e, "elpais")["total"] == 0
+
+
+def _con_titulares(ds):
+    for d in ds:
+        d.titulo, d.url = f"Titular {d.id}", f"https://ej.es/{d.id}"
+    return ds
+
+
+def test_parejas_sin_direccion_sin_agencia_y_con_su_origen():
+    from churnalismo.analizar import analizar
+    from churnalismo.exportar import origen_por_pieza, parejas
+    otro = frase("otro", 150)
+    ds = _con_titulares(docs() + [pieza(9, "elmundo", "Unidad Editorial", TELETIPO),
+                                  pieza(10, "abc", "Vocento", otro), pieza(11, "elmundo", "Unidad Editorial", otro),
+                                  pieza(12, "abc", "Vocento", otro)])  # la misma noticia dos veces en ABC
+    r = analizar(ds)
+    p = parejas(r, origen_por_pieza(r), {f.id: f for f in FUENTES}, minimo=1)
+    assert len(p) == 1  # con Europa Press no hay pareja: es agencia
+    abc_mundo = p[0]
+    assert (abc_mundo["a"], abc_mundo["b"]) == ("abc", "elmundo")
+    # COMUN, TELETIPO y «otro» (dos piezas en ABC, una en El Mundo): tres noticias, no cuatro
+    assert abc_mundo["piezas"] == 3
+    assert (abc_mundo["agencia"], abc_mundo["sin_identificar"], abc_mundo["nota"]) == (1, 2, 0)
+    assert {abc_mundo["ejemplo"]["a"]["medio"], abc_mundo["ejemplo"]["b"]["medio"]} == {"abc", "elmundo"}
+    assert "comun0" not in str(p) and "otro0" not in str(p)
+    assert parejas(r, origen_por_pieza(r), {f.id: f for f in FUENTES}, minimo=4) == []
+
+
+def test_comunicados_por_emisor_y_lo_literal_de_cada_noticia():
+    media_nota = frase("nota", 110) + " " + frase("propio", 300)  # 106 de los 196 shingles de la nota
+    ds = _con_titulares([nota(1, NOTA), pieza(2, "abc", "Vocento", NOTA),
+                         pieza(3, "elmundo", "Unidad Editorial", media_nota)])
+    e = exportar(ds, FUENTES, "2026-10-30", "2026-11-06")
+    assert e["comunicados"] == [{"id": "moncloa", "nombre": "La Moncloa", "comunicados": 1, "piezas": 2, "medios": [
+        {"id": "abc", "nombre": "ABC", "piezas": 1}, {"id": "elmundo", "nombre": "El Mundo", "piezas": 1}]}]
+    literal = {p["medio"]: p["literal"] for p in e["ejemplos"]["nota"][0]["piezas"]}
+    assert literal["abc"] == 100
+    assert 50 <= literal["elmundo"] < 60

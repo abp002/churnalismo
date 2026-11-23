@@ -1,0 +1,77 @@
+---
+// La pieza de portada: cada medio es un círculo (más grande cuanto más publica) y cada línea une
+// dos medios que publican el mismo texto, más gruesa cuantas más noticias comparten y del color
+// de donde sale ese texto. Pasar por un medio deja ver solo los suyos.
+import { ORIGENES, n, ruta, type Medio, type Pareja } from "../lib/datos";
+import { red } from "../lib/red";
+const { medios, parejas }: { medios: Medio[]; parejas: Pareja[] } = Astro.props;
+const r = red(medios, parejas);
+const vecinos: Record<string, { nombre: string; piezas: number }[]> = {};
+for (const a of r.aristas) {
+  const na = r.nodos.find((x) => x.id === a.a)!, nb = r.nodos.find((x) => x.id === a.b)!;
+  (vecinos[a.a] ??= []).push({ nombre: nb.nombre, piezas: a.piezas });
+  (vecinos[a.b] ??= []).push({ nombre: na.nombre, piezas: a.piezas });
+}
+Object.values(vecinos).forEach((v) => v.sort((x, y) => y.piezas - x.piezas));
+const fuera = medios.filter((m) => m.total > 0 && !vecinos[m.id]).length;
+---
+<figure class="red" data-vecinos={JSON.stringify(vecinos)}>
+  <svg viewBox={`0 0 ${r.ancho} ${r.alto}`} role="img"
+    aria-label={`Red de ${r.nodos.length} medios unidos por las noticias en las que publican el mismo texto.`}>
+    <g class="lineas">
+      {r.aristas.map((a, i) => (
+        <line x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} class={a.origen} data-a={a.a} data-b={a.b}
+          stroke-width={a.ancho} style={`--i:${i}`} pathLength="1" />
+      ))}
+    </g>
+    <g class="nodos">
+      {r.nodos.map((m, i) => (
+        <a href={ruta(`/medio/${m.id}/`)} class="nodo" data-id={m.id} style={`--i:${i}`} aria-label={`${m.nombre}: con quién comparte texto`}>
+          <circle cx={m.x} cy={m.y} r={m.r} />
+          <text x={m.lado === "izq" ? m.x - m.r - 7 : m.x + m.r + 7} y={m.y + 4} text-anchor={m.lado === "izq" ? "end" : "start"}>{m.nombre}</text>
+        </a>
+      ))}
+    </g>
+  </svg>
+  <figcaption>
+    <p class="detalle" aria-live="polite" data-pista="Pasa por un medio para ver con quién publica lo mismo.">Pasa por un medio para ver con quién publica lo mismo.</p>
+    <p class="leyenda">
+      {ORIGENES.map((o) => <span><i class={`muestra ${o.clave}`} />{o.nombre}</span>)}
+    </p>
+    <p class="pie-campo">Una línea une dos medios que publicaron al menos {r.umbral} noticias con el mismo texto esa semana; más gruesa, más noticias. El círculo crece con lo que publica el medio.{fuera > 0 && ` ${fuera} medios no llegan a ese umbral con ninguno.`}</p>
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".red").forEach((red) => {
+    const vecinos = JSON.parse(red.dataset.vecinos!) as Record<string, { nombre: string; piezas: number }[]>;
+    const detalle = red.querySelector<HTMLElement>(".detalle")!;
+    const fmt = new Intl.NumberFormat("es-ES");
+    const nodos = [...red.querySelectorAll<SVGAElement>(".nodo")];
+    const lineas = [...red.querySelectorAll<SVGLineElement>(".lineas line")];
+    const marcar = (id: string | null) => {
+      red.classList.toggle("enfocada", !!id);
+      const cerca = new Set<string>(id ? [id] : []);
+      lineas.forEach((l) => {
+        const suya = !!id && (l.dataset.a === id || l.dataset.b === id);
+        l.classList.toggle("suya", suya);
+        if (suya) { cerca.add(l.dataset.a!); cerca.add(l.dataset.b!); }
+      });
+      nodos.forEach((n) => { n.classList.toggle("cerca", cerca.has(n.dataset.id!)); n.classList.toggle("este", n.dataset.id === id); });
+      if (!id) { detalle.textContent = detalle.dataset.pista!; return; }
+      const v = vecinos[id] ?? [];
+      const nombre = nodos.find((n) => n.dataset.id === id)!.querySelector("text")!.textContent;
+      const lista = v.slice(0, 4).map((x) => `${x.nombre} (${fmt.format(x.piezas)})`).join(", ");
+      detalle.innerHTML = "";
+      const b = document.createElement("b");
+      b.textContent = nombre ?? "";
+      detalle.append(b, ` publica el mismo texto que ${v.length} ${v.length === 1 ? "medio" : "medios"}. Sobre todo: ${lista}.`);
+    };
+    nodos.forEach((n) => {
+      n.addEventListener("pointerenter", () => marcar(n.dataset.id!));
+      n.addEventListener("focus", () => marcar(n.dataset.id!));
+    });
+    red.querySelector("svg")!.addEventListener("pointerleave", () => marcar(null));
+    red.addEventListener("focusout", (e) => { if (!red.contains(e.relatedTarget as Node)) marcar(null); });
+  });
+</script>

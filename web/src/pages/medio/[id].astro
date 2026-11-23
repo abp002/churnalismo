@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import Campo from "../../components/Campo.astro";
 import Titular from "../../components/Titular.astro";
-import { semana as s, MIN_PIEZAS, n, pct, razon, rango } from "../../lib/datos";
+import { semana as s, MIN_PIEZAS, n, pct, razon, rango, ruta } from "../../lib/datos";
 
 export const getStaticPaths = () => s.medios.map((m) => ({ params: { id: m.id }, props: { m } }));
 const { m } = Astro.props;
@@ -19,7 +19,7 @@ const marcas = Array.from({ length: ESCALA / 10 + 1 }, (_, i) => i * 10);
 ---
 <Base titulo={`${m.nombre} · churnalismo`}
   descripcion={`Qué parte de lo que publica ${m.nombre} es texto compartido con otros medios y de dónde sale.`}
-  enlaces={[{ href: "/#medios", texto: "← Todos los medios" }]}>
+  enlaces={[{ href: ruta("/#medios"), texto: "← Todos los medios" }]}>
   {m.total === 0 ? (
     <section class="portada">
       <div class="panel">
@@ -68,7 +68,7 @@ const marcas = Array.from({ length: ESCALA / 10 + 1 }, (_, i) => i * 10);
             <ul class="lista entra">
               {comparte.map((c, i) => (
                 <li style={`--i:${i}`}>
-                  {esMedio.has(c.id) ? <a href={`/medio/${c.id}/`}>{c.nombre}</a> : <span>{c.nombre} (agencia)</span>}
+                  {esMedio.has(c.id) ? <a href={ruta(`/medio/${c.id}/`)}>{c.nombre}</a> : <span>{c.nombre} (agencia)</span>}
                   <span class="pista"><span class="raya" style={`--ancho:${(100 * c.piezas) / maxComparte}%`} /></span>
                   <span class="valor">{n(c.piezas)}</span>
                 </li>

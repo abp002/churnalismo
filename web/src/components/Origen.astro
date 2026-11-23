@@ -1,0 +1,25 @@
+---
+import { semana as s, ORIGENES, n } from "../lib/datos";
+const parte = (o) => Math.round((100 * s.origen[o]) / s.implicadas);
+const TEXTOS = {
+  agencia: { titulo: "Lo escribió una agencia", texto: "EFE, Europa Press o Colpisa redactan la noticia y la venden a muchos medios, que la publican tal cual. Es legal y habitual; lo que no se ve es que el texto no es del medio." },
+  nota: { titulo: "Es un comunicado de prensa", texto: `Un ministerio, un partido o una empresa envía el texto ya redactado y sale como noticia. Solo vemos los comunicados de ${s.emisores_con_notas} organismos: hay muchos más.` },
+  sin_identificar: { titulo: "No sabemos de dónde viene", texto: "Varios medios publican lo mismo y no hemos dado con el original: casi siempre, una agencia que no firma. No hemos visto a ningún medio copiar a otro." },
+};
+const { titulo = "De dónde sale ese texto" } = Astro.props;
+---
+<section class="bloque" id="origen">
+    <div class="cabeza entra"><h2>{titulo}</h2></div>
+    <div class="barra grande entra" role="img" aria-label={ORIGENES.map((o) => `${o.nombre}: ${parte(o.clave)} %`).join("; ")}>
+      {ORIGENES.map((o) => <i class={o.clave} style={`flex:${s.origen[o.clave]}`} data-globo={`${o.nombre}: ${n(s.origen[o.clave])} noticias`} />)}
+    </div>
+    <div class="origenes entra">
+      {ORIGENES.map((o, i) => (
+        <article style={`--i:${i}`}>
+          <p class="cifra"><i class={`muestra ${o.clave}`} />{parte(o.clave)}<small>%</small></p>
+          <h3>{TEXTOS[o.clave].titulo}</h3>
+          <p>{TEXTOS[o.clave].texto}</p>
+        </article>
+      ))}
+    </div>
+  </section>

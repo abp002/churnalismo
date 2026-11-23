@@ -34,9 +34,58 @@ N_EJEMPLOS = 4
 MAX_PIEZAS_EJEMPLO = 60
 
 
+def _nombre(f: str, fuentes: dict[str, Fuente]) -> str:
+    return fuentes[f].nombre if f in fuentes else f
+
+
 def _pieza(d: Doc, fuentes: dict[str, Fuente]) -> dict:
-    return {"medio": d.fuente, "nombre": fuentes[d.fuente].nombre if d.fuente in fuentes else d.fuente,
-            "titulo": d.titulo, "url": d.url}
+    return {"medio": d.fuente, "nombre": _nombre(d.fuente, fuentes), "titulo": d.titulo, "url": d.url}
+
+
+MIN_PAREJA = 10  # menos noticias compartidas que esto no es una relación entre dos medios
+
+
+def parejas(r: Resultado, origen: dict[int, str], fuentes: dict[str, Fuente], minimo: int = MIN_PAREJA) -> list[dict]:
+    """Qué dos medios publican el mismo texto, sin dirección (D15): cuántas noticias comparten,
+    de qué origen y un ejemplo con el titular de cada uno. Las agencias no son medio: fuera."""
+    lados: dict[tuple[str, str], dict[str, dict[int, str]]] = defaultdict(lambda: defaultdict(dict))
+    ejemplo: dict[tuple[str, str], tuple[Doc, Doc, float]] = {}
+    for c in r.entre_medios:
+        if c.a.grupo in AGENCIAS or c.b.grupo in AGENCIAS:
+            continue
+        a, b = sorted((c.a, c.b), key=lambda d: d.fuente)
+        clave = (a.fuente, b.fuente)
+        for d in (a, b):
+            lados[clave][d.fuente][d.id] = origen.get(d.id, "sin_identificar")
+        if a.titulo and a.url and b.titulo and b.url and (clave not in ejemplo or c.contencion > ejemplo[clave][2]):
+            ejemplo[clave] = (a, b, c.contencion)
+    filas = []
+    for (fa, fb), lado in lados.items():
+        # Se cuenta por el medio que menos piezas pone en la pareja: dos versiones de la misma
+        # noticia en un medio no hacen dos noticias compartidas.
+        menor = min(lado[fa], lado[fb], key=len)
+        if len(menor) < minimo:
+            continue
+        ej = ejemplo.get((fa, fb))
+        filas.append({
+            "a": fa, "nombre_a": _nombre(fa, fuentes), "b": fb, "nombre_b": _nombre(fb, fuentes),
+            "piezas": len(menor), **{o: sum(v == o for v in menor.values()) for o in ORIGENES},
+            "ejemplo": {"a": _pieza(ej[0], fuentes), "b": _pieza(ej[1], fuentes)} if ej else None,
+        })
+    return sorted(filas, key=lambda f: (-f["piezas"], f["nombre_a"], f["nombre_b"]))
+
+
+def comunicados(r: Resultado, fuentes: dict[str, Fuente]) -> list[dict]:
+    """Por emisor: cuántos de sus comunicados salieron como noticia y en qué medios."""
+    notas: dict[str, set[int]] = defaultdict(set)
+    medios: dict[str, dict[str, set[int]]] = defaultdict(lambda: defaultdict(set))
+    for c in r.con_notas:
+        notas[c.a.fuente].add(c.a.id)
+        medios[c.a.fuente][c.b.fuente].add(c.b.id)
+    filas = [{"id": e, "nombre": _nombre(e, fuentes), "comunicados": len(notas[e]),
+              "piezas": sum(len(ids) for ids in medios[e].values()), "medios": _cuenta(medios[e], fuentes)}
+             for e in notas]
+    return sorted(filas, key=lambda f: (-f["piezas"], f["nombre"]))
 
 
 def ejemplos(r: Resultado, fuentes: dict[str, Fuente]) -> dict[str, list[dict]]:
@@ -76,11 +125,19 @@ def ejemplos(r: Resultado, fuentes: dict[str, Fuente]) -> dict[str, list[dict]]:
     limpios = estrellas
 
     notas: dict[int, tuple[Doc, list[Doc]]] = {}
+    literal: dict[tuple[int, str], float] = {}  # (nota, url de la pieza): qué parte de la nota lleva
     for c in r.con_notas:
         notas.setdefault(c.a.id, (c.a, []))[1].append(c.b)
+        if c.b.url:
+            literal[c.a.id, c.b.url] = max(literal.get((c.a.id, c.b.url), 0.0), c.contencion)
+    de_notas = mejores([({"emisor": _nombre(nt.fuente, fuentes), "titulo": nt.titulo, "url": nt.url, "_nota": nt.id}, ds)
+                        for nt, ds in notas.values()], minimo=1)
+    for f in de_notas:
+        nota_id = f.pop("_nota")
+        for p in f["piezas"]:
+            p["literal"] = round(100 * literal[nota_id, p["url"]])
     return {
-        "nota": mejores([({"emisor": fuentes[nt.fuente].nombre if nt.fuente in fuentes else nt.fuente,
-                           "titulo": nt.titulo, "url": nt.url}, ds) for nt, ds in notas.values()], minimo=1),
+        "nota": de_notas,
         "agencia": mejores([({}, ds) for comp, ds in limpios.items() if agencia_de[comp]]),
         "sin_identificar": mejores([({}, ds) for comp, ds in limpios.items() if not agencia_de[comp]]),
     }
@@ -128,4 +185,6 @@ def exportar(docs: list[Doc], fuentes: list[Fuente], desde: str, hasta: str,
         "medios": sorted(medios, key=lambda m: m["nombre"].lower()),
         "agencias": agencias,
         "ejemplos": ejemplos(r, por_id),
+        "parejas": parejas(r, origen, por_id),
+        "comunicados": comunicados(r, por_id),
     }

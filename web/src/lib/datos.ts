@@ -12,8 +12,16 @@ export interface Semana {
   notas_recogidas: number; emisores_con_notas: number;
   medios: Medio[]; agencias: Medio[];
   ejemplos: Record<Origen, Ejemplo[]>;
+  parejas: Pareja[]; comunicados: Comunicado[];
 }
-export interface PiezaEjemplo { medio: string; nombre: string; titulo: string; url: string }
+export interface PiezaEjemplo { medio: string; nombre: string; titulo: string; url: string; literal?: number }
+/** Dos medios que publican el mismo texto, sin dirección: cuántas noticias y de qué origen. */
+export interface Pareja {
+  a: string; nombre_a: string; b: string; nombre_b: string; piezas: number;
+  nota: number; agencia: number; sin_identificar: number;
+  ejemplo: { a: PiezaEjemplo; b: PiezaEjemplo } | null;
+}
+export interface Comunicado { id: string; nombre: string; comunicados: number; piezas: number; medios: Cuenta[] }
 export interface Ejemplo { emisor?: string; titulo?: string; url?: string; grupos: number; piezas: PiezaEjemplo[] }
 export type Origen = "nota" | "agencia" | "sin_identificar";
 
@@ -66,3 +74,10 @@ export function campo(origen: Record<Origen, number>, implicadas: number, total:
   }
   return puntos;
 }
+
+/** El origen que más pesa en una pareja. */
+export const dominante = (p: Pick<Pareja, Origen>): Origen =>
+  (["agencia", "sin_identificar", "nota"] as Origen[]).reduce((a, b) => (p[b] > p[a] ? b : a));
+
+/** Ruta dentro de la web, con la base donde se publique (`/churnalismo/` en alejandroborrego.dev). */
+export const ruta = (p: string) => import.meta.env.BASE_URL.replace(/\/$/, "") + p;

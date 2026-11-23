@@ -1,0 +1,33 @@
+---
+import { semana as s, ORIGENES, MIN_PIEZAS, n, pct, razon, ruta } from "../lib/datos";
+const medios = s.medios.filter((m) => m.total > 0).sort((a, b) => razon(b.implicadas, b.total) - razon(a.implicadas, a.total));
+const sinDatos = s.medios.filter((m) => m.total === 0);
+const ESCALA = Math.ceil(Math.max(...medios.map((m) => razon(m.implicadas, m.total))) / 10) * 10;
+---
+  <section class="bloque" id="medios">
+    <div class="cabeza entra">
+      <h2>Medio a medio</h2>
+      <p class="entrada">De cada 100 noticias de un medio, cuántas llevan texto que está también en otros. Un número alto no es copiar: es publicar mucha agencia.</p>
+    </div>
+    <p class="leyenda">{ORIGENES.map((o) => <span><i class={`muestra ${o.clave}`} />{o.nombre}</span>)}</p>
+    <ol class="medios entra">
+      {medios.map((m, i) => (
+        <li class:list={{ pocas: m.total < MIN_PIEZAS }} style={`--i:${i}`}>
+          <a href={ruta(`/medio/${m.id}/`)}>
+            <span class="nombre">{m.nombre}{m.total < MIN_PIEZAS && " *"}</span>
+            <span class="pista"><span class="barra" style={`--ancho:${(100 * razon(m.implicadas, m.total)) / ESCALA}%`}>
+              {ORIGENES.filter((o) => m[o.clave] > 0).map((o) => (
+                <i class={o.clave} style={`flex:${m[o.clave]}`} data-globo={`${m.nombre} · ${o.nombre}: ${n(m[o.clave])} de ${n(m.total)} noticias`} />
+              ))}
+            </span></span>
+            <span class="valor">{pct(m.implicadas, m.total)}&nbsp;%</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="letra-pequena">
+      * Menos de {MIN_PIEZAS} noticias leídas: porcentaje poco fiable.
+      {sinDatos.length > 0 && ` No pudimos leer ${sinDatos.map((m) => m.nombre).join(", ")}.`}
+      {s.agencias.map((a) => ` ${a.nombre} es agencia y no está en la lista.`)}
+    </p>
+  </section>

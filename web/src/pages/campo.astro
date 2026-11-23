@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import Campo from "../components/Campo.astro";
+import Titular from "../components/Titular.astro";
+import Ejemplo from "../components/Ejemplo.astro";
+import Origen from "../components/Origen.astro";
+import Medios from "../components/Medios.astro";
+import Preguntas from "../components/Preguntas.astro";
+import { semana as s, n, rango, unaDeCada } from "../lib/datos";
+
+const nMedios = s.medios.length + s.agencias.length;
+const ejemplo = s.ejemplos.agencia[0];
+const frase = unaDeCada(s.implicadas, s.total);
+---
+<Base titulo="churnalismo · cuánto texto comparten los medios españoles"
+  descripcion="Qué parte de las noticias de la prensa española es el mismo texto en varios medios y de dónde sale."
+  enlaces={[{ href: "#ejemplo", texto: "Un ejemplo" }, { href: "#origen", texto: "De dónde sale" }, { href: "#medios", texto: "Medio a medio" }]}>
+  <section class="portada">
+    <div class="panel">
+      <Titular partes={[{ texto: frase[0].toUpperCase() + frase.slice(1) + " noticias", clave: true }, { texto: " es el mismo texto que publica otro medio" }]} />
+      <p class="entrada">{n(s.total)} noticias de {nMedios} medios españoles, leídas durante la semana {rango(s)}.</p>
+    </div>
+    <Campo origen={s.origen} implicadas={s.implicadas} total={s.total} />
+  </section>
+
+  {ejemplo && (
+    <section class="bloque" id="ejemplo">
+      <div class="cabeza entra">
+        <h2>Una noticia, {ejemplo.piezas.length} medios, {ejemplo.piezas.length} titulares</h2>
+        <p class="entrada">Cada uno le puso su titular. Debajo, el texto es el mismo: lo escribió una agencia.</p>
+      </div>
+      <Ejemplo ejemplo={ejemplo} />
+    </section>
+  )}
+
+  <Origen />
+
+  <Medios />
+
+  <Preguntas />
+</Base>

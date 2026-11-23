@@ -4,7 +4,7 @@ import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "../estilos.css";
-import { semana, rango, fecha } from "../lib/datos";
+import { semana, rango, fecha, ruta } from "../lib/datos";
 const { titulo, descripcion, enlaces = [] } = Astro.props;
 ---
 <!doctype html>
@@ -12,7 +12,6 @@ const { titulo, descripcion, enlaces = [] } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
@@ -20,12 +19,12 @@ const { titulo, descripcion, enlaces = [] } = Astro.props;
   </head>
   <body>
     <header class="arriba">
-      <a class="marca" href="/">churnalismo</a>
+      <a class="marca" href={ruta("/")}>churnalismo</a>
       <nav>{enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}</nav>
     </header>
     <main><slot /></main>
     <footer class="pie">
-      <p>Semana {rango(semana)} · calculado el {fecha(semana.generado)} · versión de prueba, sin abrir al público</p>
+      <p>Semana {rango(semana)} · calculado el {fecha(semana.generado)}</p>
     </footer>
     <div id="globo" role="status" hidden></div>
     <script>
