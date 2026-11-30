@@ -9,7 +9,7 @@ porcentaje de cada uno que aparece palabra por palabra.
 
 ## Qué se ha visto
 
-En la semana de muestra (del 30 de octubre al 6 de noviembre de 2026) se leyeron unas 66.700
+En la semana de muestra (del 30 de octubre al 6 de noviembre de 2026) se leyeron unas 68.500
 noticias de 41 medios. Una de cada nueve lleva al menos la mitad de su texto igual que otra
 noticia de un medio de otra empresa o que un comunicado.
 

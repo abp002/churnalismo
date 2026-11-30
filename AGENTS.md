@@ -23,6 +23,7 @@ Issues: abp002/churnalismo
 
 - `.claude/code/run.sh test` — tests; levanta un PostgreSQL desechable en Docker (`churnalismo-test-db`, puerto 55432) para los de integración, que con `uv run pytest -q` a secas se saltan.
 - `uv run churnalismo init | recoger [--solo id…] | bucle [--cada 1800] | estado | analizar --desde AAAA-MM-DD --hasta AAAA-MM-DD` (necesita `DATABASE_URL`).
+- **Recolector parado desde el 2026-11-30** (`docker compose stop` en `/srv/churnalismo/compose` de la VPS, base y HTML intactos): la web enseña una semana fija y recoger sin H2 no aportaba. Para exportar, arrancar solo `db` y `docker compose run --rm --no-deps recolector churnalismo exportar …`.
 - La muestra: `ssh nas "docker exec churnalismo churnalismo analizar --desde 2026-10-30 --hasta 2026-11-06"` (~1 min).
 - Datos de la web: `ssh nas "docker exec churnalismo churnalismo exportar --desde 2026-10-30 --hasta 2026-11-06" > web/src/data/semanas/2026-10-30.json`.
 - Web: `cd web && pnpm install && pnpm dev` (o `pnpm build`, sale en `web/dist`).

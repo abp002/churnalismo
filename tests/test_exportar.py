@@ -146,3 +146,19 @@ def test_comunicados_por_emisor_y_lo_literal_de_cada_noticia():
     literal = {p["medio"]: p["literal"] for p in e["ejemplos"]["nota"][0]["piezas"]}
     assert literal["abc"] == 100
     assert 50 <= literal["elmundo"] < 60
+
+
+def test_el_ejemplo_de_una_pareja_es_una_noticia_y_no_un_suplemento_sindicado():
+    """2026-11-30: la pareja de cabeza enseñaba un reportaje de XLSemanal, el suplemento que
+    Vocento reparte entre sus diarios y La Voz de Galicia, con el titular acabado en «| Hoy»."""
+    from churnalismo.analizar import analizar
+    from churnalismo.exportar import origen_por_pieza, parejas
+    reportaje, noticia = frase("reportaje", 300), frase("noticia", 150) + " " + frase("abc", 20)
+    ds = _con_titulares([pieza(1, "abc", "Vocento", reportaje), pieza(2, "elmundo", "Unidad Editorial", reportaje),
+                         pieza(3, "abc", "Vocento", noticia), pieza(4, "elmundo", "Unidad Editorial", frase("noticia", 150))])
+    ds[0].url, ds[1].url = "https://abc.es/xlsemanal/judi", "https://elmundo.es/xlsemanal/judi"
+    ds[2].titulo, ds[3].titulo = "Jódar se desinfla en París | ABC", "Jódar se desinfla en París | Hoy"
+    r = analizar(ds)
+    ej = parejas(r, origen_por_pieza(r), {f.id: f for f in FUENTES}, minimo=1)[0]["ejemplo"]
+    assert "xlsemanal" not in ej["a"]["url"] + ej["b"]["url"]
+    assert (ej["a"]["titulo"], ej["b"]["titulo"]) == ("Jódar se desinfla en París", "Jódar se desinfla en París")

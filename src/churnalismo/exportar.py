@@ -38,8 +38,24 @@ def _nombre(f: str, fuentes: dict[str, Fuente]) -> str:
     return fuentes[f].nombre if f in fuentes else f
 
 
+def _titulo(t: str) -> str:
+    """Sin la coletilla del sitio («… | El Norte de Castilla»): en un suplemento compartido
+    nombra a otro diario (XLSemanal en La Voz de Galicia acaba en «| Hoy»)."""
+    cuerpo, sep, sitio = t.rpartition(" | ")
+    return cuerpo.strip() if sep and cuerpo.strip() and len(sitio) <= 40 else t
+
+
 def _pieza(d: Doc, fuentes: dict[str, Fuente]) -> dict:
-    return {"medio": d.fuente, "nombre": _nombre(d.fuente, fuentes), "titulo": d.titulo, "url": d.url}
+    return {"medio": d.fuente, "nombre": _nombre(d.fuente, fuentes), "titulo": _titulo(d.titulo), "url": d.url}
+
+
+# Suplementos que un grupo reparte entre sus diarios y otros: comparten texto, pero como ejemplo
+# de una pareja engañan (no son las noticias que la explican).
+SUPLEMENTOS = ("/xlsemanal/", "/mujerhoy/")
+
+
+def _suplemento(d: Doc) -> bool:
+    return any(s in d.url for s in SUPLEMENTOS)
 
 
 MIN_PAREJA = 10  # menos noticias compartidas que esto no es una relación entre dos medios
@@ -49,7 +65,7 @@ def parejas(r: Resultado, origen: dict[int, str], fuentes: dict[str, Fuente], mi
     """Qué dos medios publican el mismo texto, sin dirección (D15): cuántas noticias comparten,
     de qué origen y un ejemplo con el titular de cada uno. Las agencias no son medio: fuera."""
     lados: dict[tuple[str, str], dict[str, dict[int, str]]] = defaultdict(lambda: defaultdict(dict))
-    ejemplo: dict[tuple[str, str], tuple[Doc, Doc, float]] = {}
+    ejemplo: dict[tuple[str, str], tuple[Doc, Doc, tuple[bool, float]]] = {}
     for c in r.entre_medios:
         if c.a.grupo in AGENCIAS or c.b.grupo in AGENCIAS:
             continue
@@ -57,8 +73,10 @@ def parejas(r: Resultado, origen: dict[int, str], fuentes: dict[str, Fuente], mi
         clave = (a.fuente, b.fuente)
         for d in (a, b):
             lados[clave][d.fuente][d.id] = origen.get(d.id, "sin_identificar")
-        if a.titulo and a.url and b.titulo and b.url and (clave not in ejemplo or c.contencion > ejemplo[clave][2]):
-            ejemplo[clave] = (a, b, c.contencion)
+        if a.titulo and a.url and b.titulo and b.url:
+            mejor = (not (_suplemento(a) or _suplemento(b)), c.contencion)
+            if clave not in ejemplo or mejor > ejemplo[clave][2]:
+                ejemplo[clave] = (a, b, mejor)
     filas = []
     for (fa, fb), lado in lados.items():
         # Se cuenta por el medio que menos piezas pone en la pareja: dos versiones de la misma
