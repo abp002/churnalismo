@@ -1,5 +1,24 @@
-/* Oscuro cálido, serif grande, la pieza visual en la primera pantalla y todo entra con movimiento. */
+/* Claro de papel de periódico, serif grande, la pieza visual en la primera pantalla y todo entra con movimiento.
+   La versión oscura sigue a mano con ?tema=oscuro. */
 :root {
+  --fondo: oklch(0.975 0.006 95);
+  --tarjeta: oklch(0.95 0.008 95);
+  --apagado: oklch(0.88 0.008 95);
+  --linea: oklch(0.86 0.008 95);
+  --texto: oklch(0.2 0.01 95);
+  --texto2: oklch(0.42 0.01 95);
+  --texto3: oklch(0.56 0.01 95);
+  --agencia: #2563d4;
+  --nota: #d4401f;
+  --sin_identificar: #a67c12;
+  --opacidad-linea: 0.5;
+  --serif: "Newsreader Variable", Georgia, serif;
+  --sans: "Inter Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --sale: cubic-bezier(0.22, 1, 0.36, 1);
+  --margen: clamp(20px, 4vw, 56px);
+}
+:root[data-tema="oscuro"] {
   --fondo: oklch(0.17 0.012 70);
   --tarjeta: oklch(0.205 0.012 70);
   --apagado: oklch(0.27 0.012 70);
@@ -10,11 +29,7 @@
   --agencia: #4a86e8;
   --nota: #e8573a;
   --sin_identificar: #ae8d36;
-  --serif: "Newsreader Variable", Georgia, serif;
-  --sans: "Inter Variable", system-ui, sans-serif;
-  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --sale: cubic-bezier(0.22, 1, 0.36, 1);
-  --margen: clamp(20px, 4vw, 56px);
+  --opacidad-linea: 0.38;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--fondo); }
@@ -179,7 +194,7 @@ h1 .l { display: inline-block; opacity: 0; transform: translateY(0.35em); animat
 .portada.con-red { grid-template-columns: minmax(300px, 0.62fr) minmax(0, 1fr); }
 .red { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; opacity: 0; animation: aparece 0.9s ease-out 0.3s forwards; }
 .red svg { width: 100%; height: auto; max-height: calc(100svh - 230px); overflow: visible; }
-.red line { stroke-linecap: round; stroke-opacity: 0.38; stroke-dasharray: 1; stroke-dashoffset: 1; animation: traza 1.1s var(--sale) calc(0.8s + var(--i) * 9ms) forwards; transition: stroke-opacity 0.3s; }
+.red line { stroke-linecap: round; stroke-opacity: var(--opacidad-linea); stroke-dasharray: 1; stroke-dashoffset: 1; animation: traza 1.1s var(--sale) calc(0.8s + var(--i) * 9ms) forwards; transition: stroke-opacity 0.3s; }
 .red line.agencia { stroke: var(--agencia); }
 .red line.sin_identificar { stroke: var(--sin_identificar); }
 .red line.nota { stroke: var(--nota); }

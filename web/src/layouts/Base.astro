@@ -12,7 +12,8 @@ const { titulo, descripcion, enlaces = [] } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>if (new URLSearchParams(location.search).get("tema") === "oscuro") document.documentElement.dataset.tema = "oscuro";</script>
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <noscript><style>.entra, .entra * { opacity: 1 !important; transform: none !important; } .barra, .raya { width: var(--ancho) !important; }</style></noscript>
